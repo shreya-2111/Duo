@@ -1,10 +1,11 @@
+import os
 import urllib.request
 import urllib.error
 import json
 import time
 import sys
 
-BASE_URL = "http://127.0.0.1:8000/api"
+BASE_URL = os.getenv("API_URL", "http://127.0.0.1:8000/api").rstrip('/')
 
 class ApiClient:
     def __init__(self, name="Client"):
