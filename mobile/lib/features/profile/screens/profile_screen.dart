@@ -227,7 +227,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       showAboutDialog(
                         context: context,
                         applicationName: 'Duo',
-                        applicationVersion: '2.2.0',
+                        applicationVersion: '2.2.1',
                         applicationLegalese: 'Money Managed. Tasks Shared.',
                         applicationIcon: Image.asset(
                           'assets/icons/DUO_icon-only.png',
@@ -261,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Duo', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                                Text('Money Managed. Tasks Shared. • v2.2.0', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
+                                Text('Money Managed. Tasks Shared. • v2.2.1', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
                               ],
                             ),
                           ),

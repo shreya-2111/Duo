@@ -27,8 +27,8 @@ def api_root(request):
 
 def app_version(request):
     return JsonResponse({
-        "latest_version": os.getenv("APP_LATEST_VERSION", "2.2.0"),
-        "latest_build": int(os.getenv("APP_LATEST_BUILD", "4")),
+        "latest_version": os.getenv("APP_LATEST_VERSION", "2.2.1"),
+        "latest_build": int(os.getenv("APP_LATEST_BUILD", "5")),
         "download_url": os.getenv(
             "APP_DOWNLOAD_URL",
             "https://github.com/shreya-2111/Duo/releases/latest/download/app-release.apk",
