@@ -1,4 +1,7 @@
 class ApiConstants {
+  static const String currentVersion = '2.1.0';
+  static const int currentBuild = 3;
+
   // Override at compile-time via --dart-define=API_URL=https://your-domain.com/api
   // Default is local development URL
   static String _customBaseUrl = const String.fromEnvironment(
@@ -7,6 +10,7 @@ class ApiConstants {
   );
 
   static String get baseUrl => _customBaseUrl;
+  static String get appVersion => '$baseUrl/app-version/';
 
   static void setBaseUrl(String url) {
     if (url.endsWith('/')) {

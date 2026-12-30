@@ -1,3 +1,4 @@
+import os
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -10,8 +11,9 @@ def api_root(request):
         "project": "Duo Backend API",
         "tagline": "Money Managed. Tasks Shared.",
         "status": "online",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "health": "/api/health/",
+        "app_version": "/api/app-version/",
         "endpoints": {
             "admin": "/admin/",
             "accounts": "/api/accounts/",
@@ -21,6 +23,21 @@ def api_root(request):
             "tasks": "/api/tasks/",
             "notifications": "/api/notifications/",
         }
+    })
+
+def app_version(request):
+    return JsonResponse({
+        "latest_version": os.getenv("APP_LATEST_VERSION", "2.1.0"),
+        "latest_build": int(os.getenv("APP_LATEST_BUILD", "3")),
+        "download_url": os.getenv(
+            "APP_DOWNLOAD_URL",
+            "https://github.com/shreya-2111/Duo/releases/latest/download/app-release.apk",
+        ),
+        "release_notes": os.getenv(
+            "APP_RELEASE_NOTES",
+            "New Forest Green finance design, Manrope & DM Sans typography, and cleaner filters.",
+        ),
+        "force_update": os.getenv("APP_FORCE_UPDATE", "False").lower() == "true",
     })
 
 def health_check(request):
@@ -44,6 +61,7 @@ def health_check(request):
 urlpatterns = [
     path('', api_root, name='api_root'),
     path('api/health/', health_check, name='health_check'),
+    path('api/app-version/', app_version, name='app_version'),
     path('admin/', admin.site.urls),
     path('api/accounts/', include('apps.accounts.urls')),
     path('api/connections/', include('apps.connections.urls')),

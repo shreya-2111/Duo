@@ -299,9 +299,9 @@ class _MoneyScreenState extends State<MoneyScreen> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: DuoColors.lavenderSurface,
+                  color: DuoColors.softMint,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: DuoColors.lavenderBorder),
+                  border: Border.all(color: DuoColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,9 +319,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                             const SizedBox(height: 2),
                             Text(
                               DuoFormatters.formatCurrency(totalSpent),
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
+                              style: DuoTypography.financialMedium.copyWith(
                                 color: DuoColors.primary,
                               ),
                             ),
@@ -331,7 +329,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                           style: OutlinedButton.styleFrom(
                             backgroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            side: const BorderSide(color: DuoColors.lavenderBorder),
+                            side: const BorderSide(color: DuoColors.border),
                           ),
                           icon: const Icon(Icons.tune_rounded, size: 15, color: DuoColors.primary),
                           label: const Text('Budget', style: TextStyle(fontSize: 12, color: DuoColors.primary)),
@@ -422,61 +420,68 @@ class _MoneyScreenState extends State<MoneyScreen> {
               ),
             ),
 
-            // Search Bar
+            // Search Bar + Filter Button on the same line
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: TextField(
-                onChanged: (val) {
-                  _searchQuery = val;
-                  _loadData();
-                },
-                decoration: InputDecoration(
-                  hintText: 'Search expenses, merchants, locations...',
-                  prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
-                  suffixIcon: searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () {
-                            _searchQuery = '';
-                            _loadData();
-                          },
-                        )
-                      : null,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                ),
-              ),
-            ),
-
-            // Category Filter Chips
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Row(
-                children: _categories.map((cat) {
-                  final isSelected = selectedCategory == cat;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      selected: isSelected,
-                      label: Text(cat),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : DuoColors.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        fontSize: 12,
-                      ),
-                      backgroundColor: Colors.white,
-                      selectedColor: DuoColors.primary,
-                      side: BorderSide(
-                        color: isSelected ? DuoColors.primary : DuoColors.lavenderBorder,
-                      ),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      onSelected: (_) {
-                        setState(() => _selectedCategory = cat);
+                children: [
+                  Expanded(
+                    child: TextField(
+                      onChanged: (val) {
+                        _searchQuery = val;
                         _loadData();
                       },
+                      decoration: InputDecoration(
+                        hintText: 'Search expenses, merchants, locations...',
+                        prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
+                        suffixIcon: searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, size: 18),
+                                onPressed: () {
+                                  _searchQuery = '';
+                                  _loadData();
+                                },
+                              )
+                            : null,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
                     ),
-                  );
-                }).toList(),
+                  ),
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: _showCategoryFilterSheet,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: selectedCategory != 'All' ? DuoColors.primary : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: selectedCategory != 'All' ? DuoColors.primary : DuoColors.border,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.tune_rounded,
+                            size: 18,
+                            color: selectedCategory != 'All' ? Colors.white : DuoColors.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            selectedCategory != 'All' ? selectedCategory : 'Filter',
+                            style: DuoTypography.button.copyWith(
+                              fontSize: 13,
+                              color: selectedCategory != 'All' ? Colors.white : DuoColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -511,7 +516,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.receipt_long_outlined, size: 54, color: DuoColors.lavenderBorder),
+                                  const Icon(Icons.receipt_long_outlined, size: 54, color: DuoColors.border),
                                   const SizedBox(height: 12),
                                   Text(
                                     selectedCategory != 'All' || searchQuery.isNotEmpty || _selectedDateRange != null
@@ -585,7 +590,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                                               child: Container(
                                                 padding: const EdgeInsets.all(3),
                                                 decoration: BoxDecoration(
-                                                  color: DuoColors.mintAccent.withValues(alpha: 0.4),
+                                                  color: DuoColors.softMint.withValues(alpha: 0.4),
                                                   borderRadius: BorderRadius.circular(4),
                                                 ),
                                                 child: const Icon(Icons.attachment_rounded, size: 13, color: DuoColors.success),
@@ -629,17 +634,16 @@ class _MoneyScreenState extends State<MoneyScreen> {
                                           children: [
                                             Text(
                                               '- ${DuoFormatters.formatCurrency(item.amount)}',
-                                              style: const TextStyle(
+                                              style: DuoTypography.financialListAmount.copyWith(
                                                 color: DuoColors.overBudget,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 14.5,
+                                                fontSize: 15,
                                               ),
                                             ),
                                             const SizedBox(height: 4),
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                               decoration: BoxDecoration(
-                                                color: DuoColors.lavenderSurface,
+                                                color: DuoColors.softMint,
                                                 borderRadius: BorderRadius.circular(6),
                                               ),
                                               child: Text(
@@ -666,6 +670,69 @@ class _MoneyScreenState extends State<MoneyScreen> {
                             ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showCategoryFilterSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Filter by Category', style: DuoTypography.sectionTitle),
+                  if (selectedCategory != 'All')
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _selectedCategory = 'All');
+                        Navigator.pop(ctx);
+                        _loadData();
+                      },
+                      child: const Text('Reset'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _categories.map((cat) {
+                  final isSelected = selectedCategory == cat;
+                  return FilterChip(
+                    selected: isSelected,
+                    label: Text(cat),
+                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
+                      color: isSelected ? Colors.white : DuoColors.textPrimary,
+                    ),
+                    backgroundColor: DuoColors.background,
+                    selectedColor: DuoColors.primary,
+                    checkmarkColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? DuoColors.primary : DuoColors.border,
+                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = cat);
+                      Navigator.pop(ctx);
+                      _loadData();
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
         ),
       ),
     );

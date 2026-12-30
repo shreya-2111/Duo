@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(const DuoApp());
     expect(find.byType(Image), findsOneWidget);
     final image = tester.widget<Image>(find.byType(Image));
-    expect((image.image as AssetImage).assetName, 'assets/icons/DUO_vertical.png');
+    expect((image.image as AssetImage).assetName, 'assets/icons/DUO_icon-only.png');
     await tester.pump(const Duration(milliseconds: 2000));
     await tester.pump(const Duration(milliseconds: 500));
   });

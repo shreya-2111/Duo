@@ -122,9 +122,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: DuoColors.lavenderSurface,
+              color: DuoColors.softMint,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: DuoColors.lavenderBorder),
+              border: Border.all(color: DuoColors.border),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -139,9 +139,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 ),
                 Text(
                   DuoFormatters.formatCurrency(_totalExpenses),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                  style: DuoTypography.financialMedium.copyWith(
                     color: DuoColors.primary,
                   ),
                 ),
@@ -158,7 +156,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.receipt_long_outlined, size: 50, color: DuoColors.lavenderBorder),
+                            const Icon(Icons.receipt_long_outlined, size: 50, color: DuoColors.border),
                             const SizedBox(height: 12),
                             const Text('No expenses recorded yet', style: TextStyle(color: DuoColors.textSecondary)),
                             const SizedBox(height: 8),

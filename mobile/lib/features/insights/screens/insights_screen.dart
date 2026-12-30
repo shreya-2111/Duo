@@ -118,19 +118,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [DuoColors.primary, DuoColors.primaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: DuoColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: DuoColors.primary,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: DuoColors.subtleShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,7 +148,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     const SizedBox(height: 14),
                     Text(
                       DuoFormatters.formatCurrency(totalSpent),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
+                      style: DuoTypography.financialDisplay.copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -232,7 +222,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 child: LinearProgressIndicator(
                                   value: percent,
                                   minHeight: 7,
-                                  backgroundColor: DuoColors.lavenderBorder.withValues(alpha: 0.5),
+                                  backgroundColor: DuoColors.border.withValues(alpha: 0.5),
                                   valueColor: AlwaysStoppedAnimation<Color>(color),
                                 ),
                               ),
@@ -269,7 +259,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         child: LinearProgressIndicator(
                           value: (completionRate / 100).clamp(0.0, 1.0),
                           minHeight: 10,
-                          backgroundColor: DuoColors.lavenderBorder.withValues(alpha: 0.5),
+                          backgroundColor: DuoColors.border.withValues(alpha: 0.5),
                           valueColor: const AlwaysStoppedAnimation<Color>(DuoColors.success),
                         ),
                       ),

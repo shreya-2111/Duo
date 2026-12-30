@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/network/update_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../budgets/screens/budget_screen.dart';
@@ -100,34 +101,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           children: [
             // 1. Profile Avatar & Card
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 38,
-                      backgroundColor: DuoColors.lavenderSurface,
-                      child: Text(
-                        displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: DuoColors.primary,
+            SizedBox(
+              width: double.infinity,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: 38,
+                        backgroundColor: DuoColors.softMint,
+                        child: Text(
+                          displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
+                          style: DuoTypography.financialDisplay.copyWith(
+                            color: DuoColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      displayName,
-                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      displayEmail,
-                      style: const TextStyle(fontSize: 13, color: DuoColors.textSecondary),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Text(
+                        displayName,
+                        style: DuoTypography.sectionTitle,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        displayEmail,
+                        style: const TextStyle(fontSize: 13, color: DuoColors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -201,56 +203,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 4. App Info Card
+            // 4. App Info & Updates Card
             Card(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  showAboutDialog(
-                    context: context,
-                    applicationName: 'Duo',
-                    applicationVersion: '2.0.0',
-                    applicationLegalese: 'Money Managed. Tasks Shared.',
-                    applicationIcon: Image.asset(
-                      'assets/icons/DUO_icon-only.png',
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.contain,
-                    ),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: DuoColors.lavenderSurface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: DuoColors.lavenderBorder, width: 1),
-                        ),
-                        padding: const EdgeInsets.all(6),
-                        child: Image.asset(
+              child: Column(
+                children: [
+                  InkWell(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                    onTap: () {
+                      showAboutDialog(
+                        context: context,
+                        applicationName: 'Duo',
+                        applicationVersion: '2.1.0',
+                        applicationLegalese: 'Money Managed. Tasks Shared.',
+                        applicationIcon: Image.asset(
                           'assets/icons/DUO_icon-only.png',
+                          width: 48,
+                          height: 48,
                           fit: BoxFit.contain,
                         ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: DuoColors.softMint,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: DuoColors.border, width: 1),
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            child: Image.asset(
+                              'assets/icons/DUO_icon-only.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Duo', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                                Text('Money Managed. Tasks Shared. • v2.1.0', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.info_outline_rounded, color: DuoColors.textMuted, size: 20),
+                        ],
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Duo', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                            Text('Money Managed. Tasks Shared. • v2.0.0', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.info_outline_rounded, color: DuoColors.textMuted, size: 20),
-                    ],
+                    ),
                   ),
-                ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.system_update_rounded, color: DuoColors.primary),
+                    title: const Text('Check for Updates', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    subtitle: const Text('Download latest release directly from GitHub', style: TextStyle(fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right, color: DuoColors.textMuted),
+                    onTap: () => UpdateService.checkForUpdate(
+                      context,
+                      forceCheck: true,
+                      showUpToDateMessage: true,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),

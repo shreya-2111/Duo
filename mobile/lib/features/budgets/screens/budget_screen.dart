@@ -263,7 +263,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: DuoColors.lavenderBorder),
+                  border: Border.all(color: DuoColors.border),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -295,7 +295,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: DuoColors.lavenderBorder),
+                    border: Border.all(color: DuoColors.border),
                   ),
                   child: Column(
                     children: [
@@ -327,9 +327,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                             ),
                             Text(
                               limit > 0 ? DuoFormatters.formatCurrency(limit) : 'Not Configured',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
+                              style: DuoTypography.financialMedium.copyWith(
                                 color: limit > 0 ? DuoColors.primary : DuoColors.textMuted,
                               ),
                             ),
@@ -343,7 +341,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           child: LinearProgressIndicator(
                             value: progress,
                             minHeight: 12,
-                            backgroundColor: DuoColors.lavenderSurface,
+                            backgroundColor: DuoColors.softMint,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               percentage > 100
                                   ? DuoColors.overBudget
@@ -366,7 +364,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                   const SizedBox(height: 3),
                                   Text(
                                     DuoFormatters.formatCurrency(totalSpent),
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: DuoColors.overBudget),
+                                    style: DuoTypography.statValue.copyWith(color: DuoColors.overBudget),
                                   ),
                                 ],
                               ),
@@ -517,7 +515,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                       child: LinearProgressIndicator(
                                         value: catPercent.clamp(0.0, 1.0),
                                         minHeight: 6,
-                                        backgroundColor: DuoColors.lavenderSurface,
+                                        backgroundColor: DuoColors.softMint,
                                         valueColor: AlwaysStoppedAnimation<Color>(color),
                                       ),
                                     ),
@@ -553,7 +551,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DuoColors.lavenderBorder),
+        border: Border.all(color: DuoColors.border),
       ),
       child: Row(
         children: [

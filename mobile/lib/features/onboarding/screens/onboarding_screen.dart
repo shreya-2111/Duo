@@ -123,9 +123,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 140,
                           height: 140,
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(36),
-                            border: Border.all(color: DuoColors.lavenderBorder, width: 1.5),
+                            border: Border.all(color: DuoColors.border, width: 1.5),
                           ),
                           child: Center(
                             child: slide['useLogo'] == true
@@ -148,7 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -167,11 +167,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide['title'] as String,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: DuoColors.textPrimary,
-                          ),
+                          style: DuoTypography.pageTitle,
                         ),
                         const SizedBox(height: 12),
 
@@ -179,10 +175,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide['desc'] as String,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.5,
+                          style: DuoTypography.body.copyWith(
                             color: DuoColors.textSecondary,
+                            height: 1.5,
                           ),
                         ),
                       ],
@@ -207,7 +202,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: _currentPage == index ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == index ? DuoColors.primary : DuoColors.lavenderBorder,
+                          color: _currentPage == index ? DuoColors.primary : DuoColors.border,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),

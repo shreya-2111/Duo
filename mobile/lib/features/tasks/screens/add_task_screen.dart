@@ -442,7 +442,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DuoColors.lavenderBorder),
+            border: Border.all(color: DuoColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,9 +483,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: DuoColors.lavenderBorder),
+                            border: Border.all(color: DuoColors.border),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -516,9 +516,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: DuoColors.lavenderBorder),
+                            border: Border.all(color: DuoColors.border),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -554,9 +554,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: DuoColors.lavenderBorder),
+                            border: Border.all(color: DuoColors.border),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -586,9 +586,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: DuoColors.lavenderSurface,
+                            color: DuoColors.softMint,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: DuoColors.lavenderBorder),
+                            border: Border.all(color: DuoColors.border),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -628,9 +628,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                             decoration: BoxDecoration(
-                              color: DuoColors.lavenderSurface,
+                              color: DuoColors.softMint,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: DuoColors.lavenderBorder),
+                              border: Border.all(color: DuoColors.border),
                             ),
                             child: Row(
                               children: [
@@ -660,9 +660,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                             decoration: BoxDecoration(
-                              color: DuoColors.lavenderSurface,
+                              color: DuoColors.softMint,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: DuoColors.lavenderBorder),
+                              border: Border.all(color: DuoColors.border),
                             ),
                             child: Row(
                               children: [
@@ -698,9 +698,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: DuoColors.lavenderSurface,
+                  color: DuoColors.softMint,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: DuoColors.lavenderBorder),
+                  border: Border.all(color: DuoColors.border),
                 ),
                 child: Row(
                   children: [

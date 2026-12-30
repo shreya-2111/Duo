@@ -178,16 +178,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         const Text(
                           'Welcome Back',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: DuoColors.textPrimary,
-                          ),
+                          style: DuoTypography.pageTitle,
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Log in to view your private budget and shared tasks.',
-                          style: TextStyle(fontSize: 13, color: DuoColors.textSecondary),
+                          style: DuoTypography.body.copyWith(color: DuoColors.textSecondary),
                         ),
                         const SizedBox(height: 22),
 

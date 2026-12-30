@@ -192,9 +192,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           width: 52,
           height: 52,
           decoration: BoxDecoration(
-            color: DuoColors.lavenderSurface,
+            color: DuoColors.softMint,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: DuoColors.lavenderBorder, width: 1.2),
+            border: Border.all(color: DuoColors.border, width: 1.2),
           ),
           padding: const EdgeInsets.all(8),
           child: Image.asset(
@@ -247,7 +247,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: DuoColors.mintAccent.withValues(alpha: 0.5),
+            color: DuoColors.softMint.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(14),
           ),
           child: const Icon(Icons.lock_reset_rounded, color: DuoColors.success),
@@ -316,7 +316,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: DuoColors.mintAccent.withValues(alpha: 0.6),
+            color: DuoColors.softMint.withValues(alpha: 0.6),
             shape: BoxShape.circle,
           ),
           child: const Icon(Icons.check_rounded, color: DuoColors.success, size: 36),

@@ -89,13 +89,20 @@ class ApiService {
     return false;
   }
 
-  static Future<ApiResponse> get(String url, {bool withAuth = true, bool retry = true}) async {
+  static Future<ApiResponse> get(
+    String url, {
+    bool withAuth = true,
+    bool retry = true,
+    bool redirectOnUnauthorized = true,
+  }) async {
     try {
       String? token;
       if (withAuth) {
         token = await _resolveToken(retry: retry);
         if (token == null || token.isEmpty) {
-          NavigationService.navigateToLogin(message: 'Session expired. Please sign in again.');
+          if (redirectOnUnauthorized) {
+            NavigationService.navigateToLogin(message: 'Session expired. Please sign in again.');
+          }
           return ApiResponse(success: false, statusCode: 401, errorMessage: 'Session expired. Please sign in again.');
         }
       }
@@ -108,11 +115,16 @@ class ApiService {
       if (response.statusCode == 401 && withAuth && retry) {
         final refreshed = await tryRefreshToken();
         if (refreshed) {
-          return await get(url, withAuth: withAuth, retry: false);
+          return await get(
+            url,
+            withAuth: withAuth,
+            retry: false,
+            redirectOnUnauthorized: redirectOnUnauthorized,
+          );
         }
       }
 
-      return _handleResponse(response);
+      return _handleResponse(response, redirectOnUnauthorized: redirectOnUnauthorized);
     } catch (e) {
       return ApiResponse(success: false, statusCode: 0, errorMessage: 'Network error: $e');
     }
@@ -301,7 +313,7 @@ class ApiService {
     }
   }
 
-  static ApiResponse _handleResponse(http.Response response) {
+  static ApiResponse _handleResponse(http.Response response, {bool redirectOnUnauthorized = true}) {
     dynamic bodyData;
     try {
       bodyData = response.body.isNotEmpty ? jsonDecode(response.body) : null;
@@ -320,7 +332,9 @@ class ApiService {
     String errorMsg = 'An error occurred (${response.statusCode})';
     if (response.statusCode == 401) {
       errorMsg = 'Session expired. Please sign in again.';
-      NavigationService.navigateToLogin(message: errorMsg);
+      if (redirectOnUnauthorized) {
+        NavigationService.navigateToLogin(message: errorMsg);
+      }
     } else if (bodyData is Map) {
       if (bodyData.containsKey('detail')) {
         errorMsg = bodyData['detail'].toString();

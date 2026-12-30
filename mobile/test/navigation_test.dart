@@ -26,7 +26,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Should switch smoothly to Home tab (index 0) instead of exiting
-    expect(find.text('Money Managed. Tasks Shared.'), findsOneWidget);
+    expect(find.textContaining('Hello,'), findsOneWidget);
   });
 
   testWidgets('AddExpenseScreen: Clean form pops immediately without discard dialog', (WidgetTester tester) async {

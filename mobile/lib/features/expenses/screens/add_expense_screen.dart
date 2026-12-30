@@ -497,7 +497,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: DuoColors.lavenderBorder),
+                      border: Border.all(color: DuoColors.border),
                     ),
                     child: Row(
                       children: [
@@ -532,9 +532,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: DuoColors.lavenderSurface,
+                      color: DuoColors.softMint,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: DuoColors.lavenderBorder),
+                      border: Border.all(color: DuoColors.border),
                     ),
                     child: Row(
                       children: [

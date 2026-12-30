@@ -18,7 +18,7 @@ class DuoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Duo',
       theme: AppTheme.lightTheme,
-      // Design direction: Strictly no dark mode, light lavender and white
+      // Design direction: Strictly light mode, warm ivory and forest green
       themeMode: ThemeMode.light,
       home: const SplashScreen(),
     );

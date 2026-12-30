@@ -50,11 +50,7 @@ class DuoButton extends StatelessWidget {
                   ],
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                    ),
+                    style: DuoTypography.button.copyWith(color: fg),
                   ),
                 ],
               ),

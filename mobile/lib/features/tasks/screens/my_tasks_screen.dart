@@ -199,93 +199,88 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
             if (_isCalendarView) ...[
               _buildCalendarHeaderAndStrip(),
             ] else ...[
-              // Search Input
+              // Search Input + Filter Button (Status & Category) on the same line
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: TextField(
-                  onChanged: (val) {
-                    _searchQuery = val;
-                    _loadTasks();
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search tasks by title, category...',
-                    prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () {
-                              _searchQuery = '';
-                              _loadTasks();
-                            },
-                          )
-                        : null,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  ),
-                ),
-              ),
-
-              // Filter Tabs Row
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                 child: Row(
-                  children: _filterTabs.map((f) {
-                    final isSelected = _selectedFilter == f;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        selected: isSelected,
-                        label: Text(f),
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : DuoColors.textPrimary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          fontSize: 12.5,
-                        ),
-                        backgroundColor: Colors.white,
-                        selectedColor: DuoColors.primary,
-                        side: BorderSide(
-                          color: isSelected ? DuoColors.primary : DuoColors.lavenderBorder,
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        onSelected: (_) {
-                          setState(() => _selectedFilter = f);
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        onChanged: (val) {
+                          _searchQuery = val;
                           _loadTasks();
                         },
+                        decoration: InputDecoration(
+                          hintText: 'Search tasks by title, category...',
+                          prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
+                          suffixIcon: _searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear, size: 18),
+                                  onPressed: () {
+                                    _searchQuery = '';
+                                    _loadTasks();
+                                  },
+                                )
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        ),
                       ),
-                    );
-                  }).toList(),
-                ),
-              ),
+                    ),
+                    const SizedBox(width: 10),
+                    Builder(
+                      builder: (context) {
+                        final hasCustomFilter =
+                            _selectedFilter != 'Pending' || _selectedCategory != 'All';
+                        final activeCount =
+                            (_selectedFilter != 'Pending' ? 1 : 0) +
+                            (_selectedCategory != 'All' ? 1 : 0);
+                        final String label;
+                        if (activeCount == 2) {
+                          label = 'Filter (2)';
+                        } else if (_selectedCategory != 'All') {
+                          label = _selectedCategory;
+                        } else if (_selectedFilter != 'Pending') {
+                          label = _selectedFilter;
+                        } else {
+                          label = 'Filter';
+                        }
 
-              // Category Filter Row
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Row(
-                  children: _categories.map((c) {
-                    final isSelected = _selectedCategory == c;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        selected: isSelected,
-                        label: Text(
-                          c,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: isSelected ? Colors.white : DuoColors.textSecondary,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        return InkWell(
+                          onTap: _showTaskFilterSheet,
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: hasCustomFilter ? DuoColors.primary : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: hasCustomFilter ? DuoColors.primary : DuoColors.border,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.tune_rounded,
+                                  size: 18,
+                                  color: hasCustomFilter ? Colors.white : DuoColors.primary,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  label,
+                                  style: DuoTypography.button.copyWith(
+                                    fontSize: 13,
+                                    color: hasCustomFilter ? Colors.white : DuoColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        backgroundColor: Colors.white,
-                        selectedColor: DuoColors.primary.withValues(alpha: 0.85),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        onSelected: (_) {
-                          setState(() => _selectedCategory = c);
-                          _loadTasks();
-                        },
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -321,7 +316,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.assignment_turned_in_outlined, size: 54, color: DuoColors.lavenderBorder),
+                                  const Icon(Icons.assignment_turned_in_outlined, size: 54, color: DuoColors.border),
                                   const SizedBox(height: 12),
                                   Text(
                                     _isCalendarView
@@ -430,10 +425,10 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                     width: 52,
                     margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isSelected ? DuoColors.primary : DuoColors.lavenderSurface,
+                      color: isSelected ? DuoColors.primary : DuoColors.softMint,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isSelected ? DuoColors.primary : DuoColors.lavenderBorder,
+                        color: isSelected ? DuoColors.primary : DuoColors.border,
                       ),
                     ),
                     child: Column(
@@ -519,7 +514,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: DuoColors.lavenderSurface,
+                    color: DuoColors.softMint,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -553,7 +548,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: DuoColors.mintAccent.withValues(alpha: 0.4),
+                      color: DuoColors.softMint.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -570,6 +565,109 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
     );
   }
 
+  void _showTaskFilterSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Filter Tasks', style: DuoTypography.sectionTitle),
+                  if (_selectedFilter != 'Pending' || _selectedCategory != 'All')
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _selectedFilter = 'Pending';
+                          _selectedCategory = 'All';
+                        });
+                        Navigator.pop(ctx);
+                        _loadTasks();
+                      },
+                      child: const Text('Reset'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Status',
+                style: DuoTypography.secondaryLabelMedium.copyWith(color: DuoColors.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _filterTabs.map((f) {
+                  final isSelected = _selectedFilter == f;
+                  return FilterChip(
+                    selected: isSelected,
+                    label: Text(f),
+                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
+                      color: isSelected ? Colors.white : DuoColors.textPrimary,
+                    ),
+                    backgroundColor: DuoColors.background,
+                    selectedColor: DuoColors.primary,
+                    checkmarkColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? DuoColors.primary : DuoColors.border,
+                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    onSelected: (_) {
+                      setState(() => _selectedFilter = f);
+                      Navigator.pop(ctx);
+                      _loadTasks();
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Category',
+                style: DuoTypography.secondaryLabelMedium.copyWith(color: DuoColors.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _categories.map((cat) {
+                  final isSelected = _selectedCategory == cat;
+                  return FilterChip(
+                    selected: isSelected,
+                    label: Text(cat),
+                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
+                      color: isSelected ? Colors.white : DuoColors.textPrimary,
+                    ),
+                    backgroundColor: DuoColors.background,
+                    selectedColor: DuoColors.primary,
+                    checkmarkColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? DuoColors.primary : DuoColors.border,
+                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = cat);
+                      Navigator.pop(ctx);
+                      _loadTasks();
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPriorityBadge(String priority) {
     Color bg;
     Color fg;
@@ -579,7 +677,7 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
         fg = DuoColors.overBudget;
         break;
       case 'LOW':
-        bg = DuoColors.mintAccent.withValues(alpha: 0.5);
+        bg = DuoColors.softMint.withValues(alpha: 0.5);
         fg = DuoColors.success;
         break;
       default:

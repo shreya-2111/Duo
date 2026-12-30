@@ -96,7 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: DuoColors.lavenderBorder, width: 1.2),
+                border: Border.all(color: DuoColors.border, width: 1.2),
                 boxShadow: [
                   BoxShadow(
                     color: DuoColors.primary.withValues(alpha: 0.08),
@@ -113,20 +113,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hello, $firstName 👋',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Text(
-                    'Money Managed. Tasks Shared.',
-                    style: TextStyle(fontSize: 11, color: DuoColors.textSecondary),
-                  ),
-                ],
+              child: Text(
+                'Hello, $firstName',
+                style: DuoTypography.sectionTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -214,7 +205,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text("Today's Tasks", style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                      const Text("Today's Tasks", style: DuoTypography.sectionTitle),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -244,7 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Upcoming Tasks', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    const Text('Upcoming Tasks', style: DuoTypography.sectionTitle),
                     TextButton(
                       onPressed: () => widget.onNavigateTab?.call(2),
                       child: const Text('All Tasks', style: TextStyle(color: DuoColors.primary, fontWeight: FontWeight.bold)),
@@ -261,7 +252,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Monthly Spending Analytics', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    const Text('Monthly Spending Analytics', style: DuoTypography.sectionTitle),
                     TextButton(
                       onPressed: () => widget.onNavigateTab?.call(1),
                       child: const Text('Money Tab', style: TextStyle(color: DuoColors.primary, fontWeight: FontWeight.bold)),
@@ -277,7 +268,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Recent Expenses', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                  const Text('Recent Expenses', style: DuoTypography.sectionTitle),
                   TextButton(
                     onPressed: () => widget.onNavigateTab?.call(1),
                     child: const Text('View All', style: TextStyle(color: DuoColors.primary, fontWeight: FontWeight.bold)),
@@ -309,7 +300,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: DuoColors.lavenderBorder),
+          border: Border.all(color: DuoColors.border),
         ),
         child: Row(
           children: [
@@ -327,7 +318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(
                   value,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: DuoColors.textPrimary),
+                  style: DuoTypography.statValue,
                 ),
                 Text(
                   label,
@@ -365,9 +356,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: DuoColors.lavenderSurface,
+          color: DuoColors.softMint,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: DuoColors.lavenderBorder),
+          border: Border.all(color: DuoColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,7 +439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 2),
           Text(
             value,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: color),
+            style: DuoTypography.financialListAmount.copyWith(color: color),
           ),
         ],
       ),
@@ -508,7 +499,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: DuoColors.lavenderSurface,
+                  color: DuoColors.softMint,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: DuoColors.primary, size: 22),
@@ -563,7 +554,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: LinearProgressIndicator(
                       value: (item.percentage / 100).clamp(0.0, 1.0),
                       minHeight: 6,
-                      backgroundColor: DuoColors.lavenderBorder.withValues(alpha: 0.5),
+                      backgroundColor: DuoColors.border.withValues(alpha: 0.5),
                       valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
                   ),
@@ -725,7 +716,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         fg = DuoColors.overBudget;
         break;
       case 'LOW':
-        bg = DuoColors.mintAccent.withValues(alpha: 0.5);
+        bg = DuoColors.softMint.withValues(alpha: 0.5);
         fg = DuoColors.success;
         break;
       default:

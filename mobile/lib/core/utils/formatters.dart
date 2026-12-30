@@ -56,17 +56,17 @@ class DuoFormatters {
   static Color colorForCategory(String? category) {
     switch (category) {
       case 'Food':
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFC6A46C); // Muted Gold
       case 'Travel':
-        return const Color(0xFF3B82F6);
+        return const Color(0xFF4F6F62); // Deep Sage-Slate
       case 'Shopping':
-        return const Color(0xFFEC4899);
+        return const Color(0xFFB0725B); // Warm Terracotta
       case 'Health':
-        return const Color(0xFF10B981);
+        return const Color(0xFF2E6F4E); // Natural Emerald
       case 'Bills':
-        return const Color(0xFF8B5CF6);
+        return const Color(0xFF244A3C); // Primary Forest Green
       default:
-        return const Color(0xFF6B7280);
+        return const Color(0xFF647466); // Secondary Text Slate
     }
   }
 }

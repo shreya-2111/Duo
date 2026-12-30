@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/network/update_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 import '../../money/screens/money_screen.dart';
@@ -21,6 +22,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateService.checkForUpdate(context);
+      }
+    });
   }
 
   void switchTab(int index) {
@@ -110,7 +116,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
             color: Colors.white,
-            border: Border(top: BorderSide(color: DuoColors.lavenderBorder, width: 0.8)),
+            border: Border(top: BorderSide(color: DuoColors.border, width: 0.8)),
           ),
           child: BottomNavigationBar(
             currentIndex: _selectedIndex,
@@ -118,8 +124,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             backgroundColor: Colors.white,
             selectedItemColor: DuoColors.primary,
             unselectedItemColor: DuoColors.textMuted,
-            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
+            selectedLabelStyle: DuoTypography.secondaryLabelMedium.copyWith(fontWeight: FontWeight.w600),
+            unselectedLabelStyle: DuoTypography.secondaryLabelMedium,
             type: BottomNavigationBarType.fixed,
             elevation: 0,
             items: const [
