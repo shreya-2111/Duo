@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/network/update_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../widgets/custom_bottom_navigation.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 import '../../money/screens/money_screen.dart';
 import '../../tasks/screens/my_tasks_screen.dart';
@@ -88,9 +89,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final screens = [
       DashboardScreen(onNavigateTab: switchTab),
-      const MoneyScreen(),
-      const MyTasksScreen(),
-      const ProfileScreen(),
+      MoneyScreen(onBack: () => switchTab(0)),
+      MyTasksScreen(onBack: () => switchTab(0)),
+      ProfileScreen(onBack: () => switchTab(0)),
     ];
 
     return PopScope(
@@ -113,44 +114,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           index: _selectedIndex,
           children: screens,
         ),
-        bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: DuoColors.border, width: 0.8)),
-          ),
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: switchTab,
-            backgroundColor: Colors.white,
-            selectedItemColor: DuoColors.primary,
-            unselectedItemColor: DuoColors.textMuted,
-            selectedLabelStyle: DuoTypography.secondaryLabelMedium.copyWith(fontWeight: FontWeight.w600),
-            unselectedLabelStyle: DuoTypography.secondaryLabelMedium,
-            type: BottomNavigationBarType.fixed,
-            elevation: 0,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.account_balance_wallet_outlined),
-                activeIcon: Icon(Icons.account_balance_wallet_rounded),
-                label: 'Money',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.check_circle_outline_rounded),
-                activeIcon: Icon(Icons.check_circle_rounded),
-                label: 'Tasks',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline_rounded),
-                activeIcon: Icon(Icons.person_rounded),
-                label: 'Profile',
-              ),
-            ],
-          ),
+        bottomNavigationBar: CustomBottomNavigation(
+          currentIndex: _selectedIndex,
+          onTap: switchTab,
         ),
       ),
     );

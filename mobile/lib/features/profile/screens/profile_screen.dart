@@ -7,7 +7,8 @@ import '../../insights/screens/insights_screen.dart';
 import '../../auth/screens/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final VoidCallback? onBack;
+  const ProfileScreen({super.key, this.onBack});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -94,6 +95,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: DuoColors.background,
       appBar: AppBar(
+        leading: (widget.onBack != null || Navigator.canPop(context))
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                tooltip: 'Back',
+                onPressed: () {
+                  if (widget.onBack != null) {
+                    widget.onBack!();
+                  } else {
+                    Navigator.of(context).maybePop();
+                  }
+                },
+              )
+            : null,
         title: const Text('Profile & Settings'),
       ),
       body: SingleChildScrollView(
@@ -213,7 +227,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       showAboutDialog(
                         context: context,
                         applicationName: 'Duo',
-                        applicationVersion: '2.1.0',
+                        applicationVersion: '2.2.0',
                         applicationLegalese: 'Money Managed. Tasks Shared.',
                         applicationIcon: Image.asset(
                           'assets/icons/DUO_icon-only.png',
@@ -247,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Duo', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                                Text('Money Managed. Tasks Shared. • v2.1.0', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
+                                Text('Money Managed. Tasks Shared. • v2.2.0', style: TextStyle(fontSize: 12, color: DuoColors.textSecondary)),
                               ],
                             ),
                           ),

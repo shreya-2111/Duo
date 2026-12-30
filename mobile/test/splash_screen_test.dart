@@ -12,7 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('SplashScreen renders original Duo logo, title, and tagline on #F5F3EB',
+  testWidgets('SplashScreen renders original Duo logo, title, and tagline on Warm Ivory',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -25,7 +25,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, const Color(0xFFF5F3EB));
+    expect(scaffold.backgroundColor, DuoColors.background);
 
     expect(find.bySemanticsLabel('Duo Logo'), findsOneWidget);
     expect(find.text('Duo'), findsOneWidget);

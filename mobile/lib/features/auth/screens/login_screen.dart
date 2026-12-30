@@ -161,10 +161,10 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Duo Original Brand Logo (Vertical)
+                // Duo Brand Logo (Primary Horizontal)
                 Image.asset(
-                  'assets/icons/DUO_vertical.png',
-                  width: 180,
+                  'assets/icons/DUO_horizontal.png',
+                  width: 210,
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(height: 28),

@@ -10,7 +10,8 @@ import '../../expenses/screens/add_expense_screen.dart';
 import '../../budgets/screens/budget_screen.dart';
 
 class MoneyScreen extends StatefulWidget {
-  const MoneyScreen({super.key});
+  final VoidCallback? onBack;
+  const MoneyScreen({super.key, this.onBack});
 
   @override
   State<MoneyScreen> createState() => _MoneyScreenState();
@@ -214,6 +215,19 @@ class _MoneyScreenState extends State<MoneyScreen> {
     return Scaffold(
       backgroundColor: DuoColors.background,
       appBar: AppBar(
+        leading: (widget.onBack != null || Navigator.canPop(context))
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                tooltip: 'Back',
+                onPressed: () {
+                  if (widget.onBack != null) {
+                    widget.onBack!();
+                  } else {
+                    Navigator.of(context).maybePop();
+                  }
+                },
+              )
+            : null,
         title: const Text('My Money'),
         actions: [
           IconButton(

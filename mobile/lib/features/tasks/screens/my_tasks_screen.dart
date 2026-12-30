@@ -6,7 +6,8 @@ import '../../../core/utils/formatters.dart';
 import 'add_task_screen.dart';
 
 class MyTasksScreen extends StatefulWidget {
-  const MyTasksScreen({super.key});
+  final VoidCallback? onBack;
+  const MyTasksScreen({super.key, this.onBack});
 
   @override
   State<MyTasksScreen> createState() => _MyTasksScreenState();
@@ -142,7 +143,19 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
                   tooltip: 'Back to Tasks List',
                   onPressed: () => setState(() => _isCalendarView = false),
                 )
-              : null,
+              : (widget.onBack != null || Navigator.canPop(context))
+                  ? IconButton(
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      tooltip: 'Back',
+                      onPressed: () {
+                        if (widget.onBack != null) {
+                          widget.onBack!();
+                        } else {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
+                    )
+                  : null,
           title: Text(_isCalendarView ? 'Calendar View' : 'My Tasks'),
         actions: [
           IconButton(

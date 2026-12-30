@@ -26,7 +26,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Should switch smoothly to Home tab (index 0) instead of exiting
-    expect(find.textContaining('Hello,'), findsOneWidget);
+    expect(find.text('Monthly Overview'), findsOneWidget);
   });
 
   testWidgets('AddExpenseScreen: Clean form pops immediately without discard dialog', (WidgetTester tester) async {

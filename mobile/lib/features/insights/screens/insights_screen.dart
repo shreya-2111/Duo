@@ -50,7 +50,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: DuoColors.background,
-        appBar: AppBar(title: const Text('Insights & Analytics')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: const Text('Insights & Analytics'),
+        ),
         body: const Center(child: CircularProgressIndicator(color: DuoColors.primary)),
       );
     }
@@ -58,7 +65,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
     if (_errorMessage != null || _data == null) {
       return Scaffold(
         backgroundColor: DuoColors.background,
-        appBar: AppBar(title: const Text('Insights & Analytics')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: const Text('Insights & Analytics'),
+        ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -96,6 +110,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Scaffold(
       backgroundColor: DuoColors.background,
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: const Text('Insights & Analytics'),
         actions: [
           IconButton(

@@ -27,15 +27,15 @@ def api_root(request):
 
 def app_version(request):
     return JsonResponse({
-        "latest_version": os.getenv("APP_LATEST_VERSION", "2.1.0"),
-        "latest_build": int(os.getenv("APP_LATEST_BUILD", "3")),
+        "latest_version": os.getenv("APP_LATEST_VERSION", "2.2.0"),
+        "latest_build": int(os.getenv("APP_LATEST_BUILD", "4")),
         "download_url": os.getenv(
             "APP_DOWNLOAD_URL",
             "https://github.com/shreya-2111/Duo/releases/latest/download/app-release.apk",
         ),
         "release_notes": os.getenv(
             "APP_RELEASE_NOTES",
-            "New Forest Green finance design, Manrope & DM Sans typography, and cleaner filters.",
+            "New Duo logo, redesigned Forest Green fintech Home Dashboard, and back arrows on all pages.",
         ),
         "force_update": os.getenv("APP_FORCE_UPDATE", "False").lower() == "true",
     })

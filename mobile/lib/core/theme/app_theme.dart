@@ -3,36 +3,38 @@ import 'app_typography.dart';
 export 'app_typography.dart';
 
 class DuoColors {
-  // Brand Design Tokens: Modern Finance – Forest Green
-  static const Color primary = Color(0xFF244A3C); // Primary Forest Green
-  static const Color primaryDark = Color(0xFF1A372C);
-  static const Color deepForest = Color(0xFF1A372C);
-  static const Color primaryLight = Color(0xFF3A6A57);
+  // Brand Design Tokens: Premium Forest Green Fintech System
+  static const Color primary = Color(0xFF245B45); // Primary Forest Green
+  static const Color primaryDark = Color(0xFF173D30); // Deep Green
+  static const Color deepForest = Color(0xFF173D30); // Deep Green alias
+  static const Color primaryLight = Color(0xFF31815B); // Income / Pine Green
 
-  static const Color background = Color(0xFFF5F3EB); // Warm Ivory
+  static const Color background = Color(0xFFF8F7F1); // Warm Ivory Background
   static const Color surface = Color(0xFFFFFFFF); // Pure White Cards
   static const Color sage = Color(0xFFA7B5A0); // Secondary Sage Green
-  static const Color sageSurface = Color(0xFFEAECE4); // Soft Sage/Ivory tint
-  static const Color softMint = Color(0xFFEAECE4); // Soft Sage/Ivory surface alias
-  static const Color gold = Color(0xFFC6A46C); // Accent Muted Gold
+  static const Color sageSurface = Color(0xFFE8EFE9); // Soft Sage
+  static const Color softMint = Color(0xFFE8EFE9); // Soft Sage alias
+  static const Color gold = Color(0xFFC49A4A); // Muted Gold
   static const Color goldSurface = Color(0xFFF6F0E4); // Soft Gold tint
 
   // Text Tokens
-  static const Color textPrimary = Color(0xFF292D29);
-  static const Color textSecondary = Color(0xFF647466);
-  static const Color textMuted = Color(0xFF8C978E);
+  static const Color textPrimary = Color(0xFF1E2421);
+  static const Color textSecondary = Color(0xFF858B87); // Secondary Text
+  static const Color textMuted = Color(0xFF9AA09C);
   static const Color border = Color(0xFFE6E3DA);
 
-  // Accents & Alerts (Refined Natural Palette)
-  static const Color success = Color(0xFF2E6F4E);
-  static const Color warning80 = Color(0xFFC68B2C);
-  static const Color limit100 = Color(0xFFD97706);
-  static const Color overBudget = Color(0xFFC2413B);
+  // Semantic Financial & Alert Colors
+  static const Color incomeGreen = Color(0xFF31815B); // Income Green
+  static const Color success = Color(0xFF31815B);
+  static const Color warning80 = Color(0xFFC49A4A); // Muted Gold Warning
+  static const Color limit100 = Color(0xFFC49A4A);
+  static const Color expenseRed = Color(0xFFC65C56); // Expense Red
+  static const Color overBudget = Color(0xFFC65C56);
 
   // Priority Colors
-  static const Color priorityHigh = Color(0xFFC2413B);
-  static const Color priorityMedium = Color(0xFFC6A46C);
-  static const Color priorityLow = Color(0xFF5A7D6C);
+  static const Color priorityHigh = Color(0xFFC65C56);
+  static const Color priorityMedium = Color(0xFFC49A4A);
+  static const Color priorityLow = Color(0xFF31815B);
 
   static List<BoxShadow> get subtleShadow => [
         BoxShadow(
