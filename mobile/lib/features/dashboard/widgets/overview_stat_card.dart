@@ -19,12 +19,13 @@ class OverviewStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     return Container(
       decoration: BoxDecoration(
-        color: DuoColors.surface,
+        color: p.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DuoColors.border),
-        boxShadow: DuoColors.subtleShadow,
+        border: Border.all(color: p.divider),
+        boxShadow: p.subtleShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -44,7 +45,7 @@ class OverviewStatCard extends StatelessWidget {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.12),
+                        color: accentColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(icon, color: accentColor, size: 18),
@@ -52,7 +53,7 @@ class OverviewStatCard extends StatelessWidget {
                     Icon(
                       Icons.arrow_outward_rounded,
                       size: 15,
-                      color: DuoColors.textMuted.withValues(alpha: 0.7),
+                      color: p.textMuted.withValues(alpha: 0.8),
                     ),
                   ],
                 ),
@@ -63,7 +64,7 @@ class OverviewStatCard extends StatelessWidget {
                     fontFamily: DuoTypography.displayFont,
                     fontSize: 19,
                     fontWeight: FontWeight.w700,
-                    color: DuoColors.textPrimary,
+                    color: p.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -73,7 +74,7 @@ class OverviewStatCard extends StatelessWidget {
                   label,
                   style: DuoTypography.secondaryLabel.copyWith(
                     fontFamily: DuoTypography.displayFont,
-                    color: DuoColors.textSecondary,
+                    color: p.textSecondary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

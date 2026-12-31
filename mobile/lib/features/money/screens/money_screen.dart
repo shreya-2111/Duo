@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/models/expense_model.dart';
 import '../../../core/models/budget_model.dart';
-import '../../../core/network/expense_service.dart';
+import '../../../core/models/expense_model.dart';
 import '../../../core/network/budget_service.dart';
+import '../../../core/network/expense_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../shared/widgets/budget_alert_badge.dart';
-import '../../expenses/screens/add_expense_screen.dart';
 import '../../budgets/screens/budget_screen.dart';
+import '../../expenses/screens/add_expense_screen.dart';
+import '../../insights/screens/insights_screen.dart';
+import '../widgets/financial_summary_card.dart';
+import '../widgets/money_header.dart';
+import '../widgets/month_selector.dart';
+import '../widgets/monthly_spending_card.dart';
+import '../widgets/transaction_filter_sheet.dart';
+import '../widgets/transaction_list.dart';
+import '../widgets/transaction_search_bar.dart';
 
 class MoneyScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -19,24 +26,18 @@ class MoneyScreen extends StatefulWidget {
 
 class _MoneyScreenState extends State<MoneyScreen> {
   DateTime _selectedMonth = DateTime.now();
-  DateTime get selectedMonth => _selectedMonth;
-
-  String? _selectedCategory;
-  String get selectedCategory => _selectedCategory ?? 'All';
-
-  String? _searchQuery;
-  String get searchQuery => _searchQuery ?? '';
-
-  DateTimeRange? _selectedDateRange;
+  MoneyFilterState _filters = const MoneyFilterState();
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
 
   bool _isLoading = true;
   String? _errorMessage;
 
   List<ExpenseModel> _expenses = [];
-  List<ExpenseModel> get expenses => _expenses;
   BudgetModel? _budget;
+  MonthlySummaryModel? _monthlySummary;
 
-  final List<String> _categories = [
+  static const List<String> _categories = [
     'All',
     'Food',
     'Bills',
@@ -47,13 +48,31 @@ class _MoneyScreenState extends State<MoneyScreen> {
     'Other',
   ];
 
+  static const List<String> _paymentMethods = [
+    'All',
+    'UPI',
+    'Card',
+    'Cash',
+    'NetBanking',
+    'Other',
+  ];
+
   @override
   void initState() {
     super.initState();
-    _selectedMonth = DateTime.now();
-    _selectedCategory = 'All';
-    _searchQuery = '';
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _canGoNextMonth {
+    final now = DateTime.now();
+    return _selectedMonth.year < now.year ||
+        (_selectedMonth.year == now.year && _selectedMonth.month < now.month);
   }
 
   Future<void> _loadData() async {
@@ -65,22 +84,26 @@ class _MoneyScreenState extends State<MoneyScreen> {
     try {
       String? startDate;
       String? endDate;
-      if (_selectedDateRange != null) {
-        startDate = DuoFormatters.apiDate(_selectedDateRange!.start);
-        endDate = DuoFormatters.apiDate(_selectedDateRange!.end);
+      if (_filters.dateRange != null) {
+        startDate = DuoFormatters.apiDate(_filters.dateRange!.start);
+        endDate = DuoFormatters.apiDate(_filters.dateRange!.end);
       }
 
-      final currentM = selectedMonth;
+      final currentM = _selectedMonth;
       final results = await Future.wait([
         ExpenseService.getExpenses(
-          month: _selectedDateRange == null ? currentM.month : null,
-          year: _selectedDateRange == null ? currentM.year : null,
-          category: selectedCategory,
-          search: searchQuery,
+          month: _filters.dateRange == null ? currentM.month : null,
+          year: _filters.dateRange == null ? currentM.year : null,
+          category: _filters.category,
+          search: _searchQuery,
           startDate: startDate,
           endDate: endDate,
         ),
         BudgetService.getCurrentBudget(
+          month: currentM.month,
+          year: currentM.year,
+        ),
+        ExpenseService.getMonthlySummary(
           month: currentM.month,
           year: currentM.year,
         ),
@@ -90,6 +113,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
         setState(() {
           _expenses = results[0] as List<ExpenseModel>;
           _budget = results[1] as BudgetModel;
+          _monthlySummary = results[2] as MonthlySummaryModel?;
           _isLoading = false;
         });
       }
@@ -103,39 +127,58 @@ class _MoneyScreenState extends State<MoneyScreen> {
     }
   }
 
+  List<ExpenseModel> get _filteredExpenses {
+    return _expenses.where((e) {
+      if (_filters.paymentMethod != 'All' &&
+          e.paymentMethod.toLowerCase() != _filters.paymentMethod.toLowerCase()) {
+        return false;
+      }
+      if (_filters.amountRange == 'Under ₹500' && e.amount >= 500) {
+        return false;
+      }
+      if (_filters.amountRange == '₹500 – ₹2,000' &&
+          (e.amount < 500 || e.amount > 2000)) {
+        return false;
+      }
+      if (_filters.amountRange == 'Above ₹2,000' && e.amount <= 2000) {
+        return false;
+      }
+      if (_searchQuery.trim().isNotEmpty) {
+        final q = _searchQuery.trim().toLowerCase();
+        final matches = e.title.toLowerCase().contains(q) ||
+            e.category.toLowerCase().contains(q) ||
+            e.location.toLowerCase().contains(q) ||
+            e.paymentMethod.toLowerCase().contains(q);
+        if (!matches) return false;
+      }
+      return true;
+    }).toList();
+  }
+
   void _previousMonth() {
-    final cur = selectedMonth;
     setState(() {
-      _selectedDateRange = null;
-      _selectedMonth = DateTime(cur.year, cur.month - 1);
+      _filters = _filters.copyWith(clearDateRange: true);
+      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
     });
     _loadData();
   }
 
   void _nextMonth() {
-    final cur = selectedMonth;
+    if (!_canGoNextMonth) return;
     setState(() {
-      _selectedDateRange = null;
-      _selectedMonth = DateTime(cur.year, cur.month + 1);
+      _filters = _filters.copyWith(clearDateRange: true);
+      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
     });
     _loadData();
   }
 
-  void _resetToCurrentMonth() {
-    setState(() {
-      _selectedDateRange = null;
-      _selectedMonth = DateTime.now();
-    });
-    _loadData();
-  }
-
-  Future<void> _pickDateRange() async {
-    final cur = selectedMonth;
-    final picked = await showDateRangePicker(
+  Future<DateTimeRange?> _pickDateRange([DateTimeRange? current]) async {
+    final cur = _selectedMonth;
+    return showDateRangePicker(
       context: context,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-      initialDateRange: _selectedDateRange ??
+      lastDate: DateTime.now().add(const Duration(days: 1)),
+      initialDateRange: current ??
           DateTimeRange(
             start: DateTime(cur.year, cur.month, 1),
             end: DateTime(cur.year, cur.month + 1, 0),
@@ -153,26 +196,75 @@ class _MoneyScreenState extends State<MoneyScreen> {
         );
       },
     );
+  }
 
-    if (picked != null) {
-      setState(() => _selectedDateRange = picked);
+  Future<void> _openFilterSheet() async {
+    final p = context.duoColors;
+    final result = await showModalBottomSheet<MoneyFilterState>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: p.elevatedSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => TransactionFilterSheet(
+        initial: _filters,
+        categories: _categories,
+        paymentMethods: _paymentMethods,
+        onPickDateRange: (cur) => _pickDateRange(cur),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() => _filters = result);
       _loadData();
     }
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _filters = const MoneyFilterState();
+    });
+    _loadData();
+  }
+
+  Future<void> _openAddExpense([ExpenseModel? toEdit]) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddExpenseScreen(expenseToEdit: toEdit),
+      ),
+    );
+    if (changed == true) _loadData();
+  }
+
+  Future<void> _openBudgetScreen() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const BudgetScreen()),
+    );
+    _loadData();
   }
 
   Future<void> _deleteExpense(ExpenseModel expense) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Expense?'),
-        content: Text('Are you sure you want to delete "${expense.title}" (₹${expense.amount.toStringAsFixed(2)})?'),
+        title: const Text('Delete Transaction?'),
+        content: Text(
+          'Are you sure you want to delete "${expense.title}" (${DuoFormatters.formatCurrency(expense.amount)})?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: DuoColors.overBudget),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: DuoColors.expenseRed,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete', style: TextStyle(color: Colors.white)),
           ),
@@ -184,566 +276,118 @@ class _MoneyScreenState extends State<MoneyScreen> {
       final res = await ExpenseService.deleteExpense(expense.id);
       if (res.success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Expense deleted successfully.')),
+          const SnackBar(content: Text('Transaction deleted successfully.')),
         );
         _loadData();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res.errorMessage ?? 'Could not delete expense.'),
-            backgroundColor: DuoColors.overBudget,
+            content: Text(res.errorMessage ?? 'Could not delete transaction.'),
+            backgroundColor: DuoColors.expenseRed,
           ),
         );
       }
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final curM = selectedMonth;
-    final isCurrentMonth = curM.month == DateTime.now().month &&
-        curM.year == DateTime.now().year &&
-        _selectedDateRange == null;
+  void _showTransactionDetails(ExpenseModel expense) {
+    final catColor = DuoFormatters.colorForCategory(expense.category);
 
-    final totalSpent = _expenses.fold<double>(0.0, (sum, e) => sum + e.amount);
-    final limit = _budget?.amountLimit ?? 0.0;
-    final progress = limit > 0 ? (totalSpent / limit).clamp(0.0, 1.0) : 0.0;
-    final percentage = limit > 0 ? (totalSpent / limit * 100) : 0.0;
-    final remaining = (limit - totalSpent) > 0 ? (limit - totalSpent) : 0.0;
-    final overSpent = totalSpent > limit ? (totalSpent - limit) : 0.0;
-
-    return Scaffold(
-      backgroundColor: DuoColors.background,
-      appBar: AppBar(
-        leading: (widget.onBack != null || Navigator.canPop(context))
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: 'Back',
-                onPressed: () {
-                  if (widget.onBack != null) {
-                    widget.onBack!();
-                  } else {
-                    Navigator.of(context).maybePop();
-                  }
-                },
-              )
-            : null,
-        title: const Text('My Money'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.savings_outlined, color: DuoColors.primary),
-            tooltip: 'Monthly Budget',
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const BudgetScreen()),
-              );
-              _loadData();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_circle, color: DuoColors.primary, size: 28),
-            tooltip: 'Add Expense',
-            onPressed: () async {
-              final added = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
-              );
-              if (added == true) {
-                _loadData();
-              }
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _loadData,
-        color: DuoColors.primary,
-        child: Column(
-          children: [
-            // Month Navigation & Filter Bar
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              color: Colors.white,
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left_rounded, color: DuoColors.primary),
-                    onPressed: _previousMonth,
-                    tooltip: 'Previous Month',
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        _selectedDateRange != null
-                            ? '${DuoFormatters.formatDate(_selectedDateRange!.start)} - ${DuoFormatters.formatDate(_selectedDateRange!.end)}'
-                            : '${_monthName(curM.month)} ${curM.year}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right_rounded, color: DuoColors.primary),
-                    onPressed: _nextMonth,
-                    tooltip: 'Next Month',
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      _selectedDateRange != null ? Icons.date_range_rounded : Icons.calendar_month_outlined,
-                      color: _selectedDateRange != null ? DuoColors.primary : DuoColors.textSecondary,
-                      size: 20,
-                    ),
-                    onPressed: _pickDateRange,
-                    tooltip: 'Date Range Filter',
-                  ),
-                  if (!isCurrentMonth)
-                    IconButton(
-                      icon: const Icon(Icons.today_rounded, color: DuoColors.primary, size: 20),
-                      onPressed: _resetToCurrentMonth,
-                      tooltip: 'Back to Current Month',
-                    ),
-                ],
-              ),
-            ),
-
-            // Main Summary Card
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: DuoColors.softMint,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: DuoColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _selectedDateRange != null ? 'Filtered Spending' : 'Total Spent This Month',
-                              style: const TextStyle(fontSize: 12, color: DuoColors.textSecondary),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              DuoFormatters.formatCurrency(totalSpent),
-                              style: DuoTypography.financialMedium.copyWith(
-                                color: DuoColors.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            side: const BorderSide(color: DuoColors.border),
-                          ),
-                          icon: const Icon(Icons.tune_rounded, size: 15, color: DuoColors.primary),
-                          label: const Text('Budget', style: TextStyle(fontSize: 12, color: DuoColors.primary)),
-                          onPressed: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const BudgetScreen()),
-                            );
-                            _loadData();
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Progress bar
-                    if (limit > 0) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 8,
-                          backgroundColor: Colors.white,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            percentage > 100
-                                ? DuoColors.overBudget
-                                : (percentage >= 100
-                                    ? DuoColors.limit100
-                                    : (percentage >= 80 ? DuoColors.warning80 : DuoColors.primary)),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Limit: ${DuoFormatters.formatCurrency(limit)}',
-                            style: const TextStyle(fontSize: 11.5, color: DuoColors.textSecondary),
-                          ),
-                          Text(
-                            percentage > 100
-                                ? 'Over by ${DuoFormatters.formatCurrency(overSpent)}'
-                                : 'Remaining: ${DuoFormatters.formatCurrency(remaining)}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: percentage > 100 ? DuoColors.overBudget : DuoColors.success,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      BudgetAlertBadge(
-                        alertLevel: _budget?.alertLevel ?? (percentage > 100 ? 'OVER_BUDGET' : (percentage >= 100 ? 'REACHED_100' : (percentage >= 80 ? 'WARNING_80' : 'SAFE'))),
-                        percentage: percentage,
-                        message: _budget?.alertMessage,
-                        isCompact: true,
-                      ),
-                    ] else ...[
-                      Row(
-                        children: [
-                          const Icon(Icons.info_outline, size: 14, color: DuoColors.textSecondary),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'No monthly budget set for this period.',
-                            style: TextStyle(fontSize: 12, color: DuoColors.textSecondary),
-                          ),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const BudgetScreen()),
-                              );
-                              _loadData();
-                            },
-                            child: const Text(
-                              '+ Set Limit',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: DuoColors.primary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-
-            // Search Bar + Filter Button on the same line
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      onChanged: (val) {
-                        _searchQuery = val;
-                        _loadData();
-                      },
-                      decoration: InputDecoration(
-                        hintText: 'Search expenses, merchants, locations...',
-                        prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
-                        suffixIcon: searchQuery.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear, size: 18),
-                                onPressed: () {
-                                  _searchQuery = '';
-                                  _loadData();
-                                },
-                              )
-                            : null,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  InkWell(
-                    onTap: _showCategoryFilterSheet,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: selectedCategory != 'All' ? DuoColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: selectedCategory != 'All' ? DuoColors.primary : DuoColors.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.tune_rounded,
-                            size: 18,
-                            color: selectedCategory != 'All' ? Colors.white : DuoColors.primary,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            selectedCategory != 'All' ? selectedCategory : 'Filter',
-                            style: DuoTypography.button.copyWith(
-                              fontSize: 13,
-                              color: selectedCategory != 'All' ? Colors.white : DuoColors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Expenses List / States
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: DuoColors.primary),
-                    )
-                  : _errorMessage != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.cloud_off_rounded, size: 48, color: DuoColors.textSecondary),
-                                const SizedBox(height: 12),
-                                Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: DuoColors.textSecondary)),
-                                const SizedBox(height: 16),
-                                ElevatedButton.icon(
-                                  onPressed: _loadData,
-                                  icon: const Icon(Icons.refresh),
-                                  label: const Text('Try Again'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : _expenses.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.receipt_long_outlined, size: 54, color: DuoColors.border),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    selectedCategory != 'All' || searchQuery.isNotEmpty || _selectedDateRange != null
-                                        ? 'No matching expenses found.'
-                                        : 'No expenses recorded for this month.',
-                                    style: const TextStyle(color: DuoColors.textSecondary),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: DuoColors.primary,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    icon: const Icon(Icons.add, size: 18),
-                                    label: const Text('Add Expense'),
-                                    onPressed: () async {
-                                      final added = await Navigator.push<bool>(
-                                        context,
-                                        MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
-                                      );
-                                      if (added == true) _loadData();
-                                    },
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              itemCount: _expenses.length,
-                              itemBuilder: (context, index) {
-                                final item = _expenses[index];
-                                final catColor = DuoFormatters.colorForCategory(item.category);
-
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 10),
-                                  child: ListTile(
-                                    onTap: () async {
-                                      // Edit Expense
-                                      final updated = await Navigator.push<bool>(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => AddExpenseScreen(expenseToEdit: item),
-                                        ),
-                                      );
-                                      if (updated == true) _loadData();
-                                    },
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                                    leading: CircleAvatar(
-                                      radius: 22,
-                                      backgroundColor: catColor.withValues(alpha: 0.14),
-                                      child: Icon(
-                                        DuoFormatters.iconForCategory(item.category),
-                                        color: catColor,
-                                        size: 22,
-                                      ),
-                                    ),
-                                    title: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            item.title,
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        if (item.receipt != null && item.receipt!.isNotEmpty)
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 6),
-                                            child: Tooltip(
-                                              message: 'Receipt Attached',
-                                              child: Container(
-                                                padding: const EdgeInsets.all(3),
-                                                decoration: BoxDecoration(
-                                                  color: DuoColors.softMint.withValues(alpha: 0.4),
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                                child: const Icon(Icons.attachment_rounded, size: 13, color: DuoColors.success),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    subtitle: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${item.category} • ${DuoFormatters.formatDate(item.expenseDate)}',
-                                          style: const TextStyle(fontSize: 12, color: DuoColors.textSecondary),
-                                        ),
-                                        if (item.location.isNotEmpty) ...[
-                                          const SizedBox(height: 2),
-                                          Row(
-                                            children: [
-                                              const Icon(Icons.place_outlined, size: 12, color: DuoColors.textMuted),
-                                              const SizedBox(width: 3),
-                                              Expanded(
-                                                child: Text(
-                                                  item.location,
-                                                  style: const TextStyle(fontSize: 11, color: DuoColors.textMuted),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Text(
-                                              '- ${DuoFormatters.formatCurrency(item.amount)}',
-                                              style: DuoTypography.financialListAmount.copyWith(
-                                                color: DuoColors.overBudget,
-                                                fontSize: 15,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                              decoration: BoxDecoration(
-                                                color: DuoColors.softMint,
-                                                borderRadius: BorderRadius.circular(6),
-                                              ),
-                                              child: Text(
-                                                item.paymentMethod,
-                                                style: const TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: DuoColors.primary,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(Icons.delete_outline, size: 19, color: DuoColors.textMuted),
-                                          tooltip: 'Delete',
-                                          onPressed: () => _deleteExpense(item),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showCategoryFilterSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: DuoColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Filter by Category', style: DuoTypography.sectionTitle),
-                  if (selectedCategory != 'All')
-                    TextButton(
-                      onPressed: () {
-                        setState(() => _selectedCategory = 'All');
-                        Navigator.pop(ctx);
-                        _loadData();
-                      },
-                      child: const Text('Reset'),
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: catColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
+                    child: Icon(
+                      DuoFormatters.iconForCategory(expense.category),
+                      color: catColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          expense.title,
+                          style: DuoTypography.sectionTitle.copyWith(
+                            fontFamily: DuoTypography.displayFont,
+                          ),
+                        ),
+                        Text(
+                          '${expense.category} • ${DuoFormatters.formatDate(expense.expenseDate)}',
+                          style: DuoTypography.secondaryLabel.copyWith(
+                            fontFamily: DuoTypography.displayFont,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '-${DuoFormatters.formatCurrency(expense.amount)}',
+                    style: DuoTypography.financialMedium.copyWith(
+                      fontFamily: DuoTypography.displayFont,
+                      color: DuoColors.expenseRed,
+                      fontSize: 20,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _categories.map((cat) {
-                  final isSelected = selectedCategory == cat;
-                  return FilterChip(
-                    selected: isSelected,
-                    label: Text(cat),
-                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
-                      color: isSelected ? Colors.white : DuoColors.textPrimary,
+              const SizedBox(height: 18),
+              const Divider(height: 1),
+              const SizedBox(height: 14),
+              _DetailRow(label: 'Payment Method', value: expense.paymentMethod),
+              if (expense.location.isNotEmpty)
+                _DetailRow(label: 'Merchant / Location', value: expense.location),
+              if (expense.description.isNotEmpty)
+                _DetailRow(label: 'Notes', value: expense.description),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _deleteExpense(expense);
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: DuoColors.expenseRed,
+                        side: const BorderSide(color: DuoColors.expenseRed),
+                      ),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const Text('Delete'),
                     ),
-                    backgroundColor: DuoColors.background,
-                    selectedColor: DuoColors.primary,
-                    checkmarkColor: Colors.white,
-                    side: BorderSide(
-                      color: isSelected ? DuoColors.primary : DuoColors.border,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _openAddExpense(expense);
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit'),
                     ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    onSelected: (_) {
-                      setState(() => _selectedCategory = cat);
-                      Navigator.pop(ctx);
-                      _loadData();
-                    },
-                  );
-                }).toList(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -752,8 +396,401 @@ class _MoneyScreenState extends State<MoneyScreen> {
     );
   }
 
-  String _monthName(int month) {
-    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return names[month - 1];
+  @override
+  Widget build(BuildContext context) {
+    final p = context.duoColors;
+    final visibleExpenses = _filteredExpenses;
+    final double totalSpent =
+        visibleExpenses.fold<double>(0.0, (sum, e) => sum + e.amount);
+    final double limit = _budget?.amountLimit ?? 0.0;
+    final double remaining = limit > 0 ? (limit - totalSpent) : 0.0;
+    final bool hasActiveFilters =
+        _filters.activeCount > 0 || _searchQuery.trim().isNotEmpty;
+
+    return Scaffold(
+      backgroundColor: p.background,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _loadData,
+          color: DuoColors.primary,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // A. Premium Header
+                MoneyHeader(
+                  onBack: widget.onBack,
+                  onInsightsTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const InsightsScreen()),
+                    );
+                  },
+                  onAddTransactionTap: () => _openAddExpense(),
+                ),
+                const SizedBox(height: 18),
+
+                // B. Month Selector
+                MonthSelector(
+                  selectedMonth: _selectedMonth,
+                  selectedDateRange: _filters.dateRange,
+                  canGoNext: _canGoNextMonth,
+                  onPreviousMonth: _previousMonth,
+                  onNextMonth: _nextMonth,
+                  onPickDateRange: () async {
+                    final picked = await _pickDateRange(_filters.dateRange);
+                    if (picked != null && mounted) {
+                      setState(() {
+                        _filters = _filters.copyWith(dateRange: picked);
+                      });
+                      _loadData();
+                    }
+                  },
+                  onResetRange: () {
+                    setState(() {
+                      _filters = _filters.copyWith(clearDateRange: true);
+                    });
+                    _loadData();
+                  },
+                ),
+                const SizedBox(height: 18),
+
+                // C. Monthly Spending Hero Card
+                MonthlySpendingCard(
+                  totalSpent: totalSpent,
+                  budgetLimit: limit,
+                  isFilteredRange: _filters.dateRange != null,
+                  onBudgetTap: _openBudgetScreen,
+                ),
+                const SizedBox(height: 14),
+
+                // D. Financial Summary Cards
+                Row(
+                  children: [
+                    Expanded(
+                      child: FinancialSummaryCard(
+                        label: 'Total Expenses',
+                        value: DuoFormatters.formatCurrency(totalSpent),
+                        icon: Icons.arrow_upward_rounded,
+                        accentColor: DuoColors.expenseRed,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FinancialSummaryCard(
+                        label: limit > 0 ? 'Remaining Budget' : 'Monthly Limit',
+                        value: limit > 0
+                            ? DuoFormatters.formatCurrency(
+                                remaining < 0 ? 0 : remaining,
+                              )
+                            : 'Not Set',
+                        icon: Icons.account_balance_wallet_outlined,
+                        accentColor: DuoColors.incomeGreen,
+                        onTap: _openBudgetScreen,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // E. Search & Filter
+                TransactionSearchBar(
+                  controller: _searchController,
+                  searchQuery: _searchQuery,
+                  activeFilterCount: _filters.activeCount,
+                  onChanged: (val) {
+                    setState(() => _searchQuery = val);
+                    _loadData();
+                  },
+                  onClear: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                    _loadData();
+                  },
+                  onFilterTap: _openFilterSheet,
+                ),
+
+                if (hasActiveFilters) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Showing ${visibleExpenses.length} filtered transaction${visibleExpenses.length == 1 ? '' : 's'}',
+                          style: DuoTypography.secondaryLabel.copyWith(
+                            fontFamily: DuoTypography.displayFont,
+                            color: DuoColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _clearAllFilters,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('Clear All'),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 20),
+
+                // F. Transaction History
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Transaction History',
+                      style: DuoTypography.sectionTitle.copyWith(
+                        fontFamily: DuoTypography.displayFont,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '${visibleExpenses.length} items',
+                      style: DuoTypography.secondaryLabel.copyWith(
+                        fontFamily: DuoTypography.displayFont,
+                        color: DuoColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                if (_isLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(
+                      child: CircularProgressIndicator(color: DuoColors.primary),
+                    ),
+                  )
+                else if (_errorMessage != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: DuoColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: DuoColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 42,
+                          color: DuoColors.textSecondary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: DuoTypography.body.copyWith(
+                            color: DuoColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        ElevatedButton.icon(
+                          onPressed: _loadData,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Try Again'),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (visibleExpenses.isEmpty)
+                  TransactionEmptyState(
+                    hasActiveFilters: hasActiveFilters,
+                    onAddTransaction: () => _openAddExpense(),
+                    onClearFilters: hasActiveFilters ? _clearAllFilters : null,
+                  )
+                else
+                  TransactionList(
+                    transactions: visibleExpenses,
+                    onTapTransaction: _showTransactionDetails,
+                    onEditTransaction: (item) => _openAddExpense(item),
+                    onDeleteTransaction: _deleteExpense,
+                  ),
+
+                // G. Compact Spending Insights Section
+                if (!_isLoading &&
+                    _monthlySummary != null &&
+                    _monthlySummary!.categories.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _buildCompactInsightsCard(_monthlySummary!),
+                ],
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactInsightsCard(MonthlySummaryModel summary) {
+    final p = context.duoColors;
+    final top = summary.categories.first;
+    final prev = summary.comparison;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Spending Insights',
+              style: DuoTypography.sectionTitle.copyWith(
+                fontFamily: DuoTypography.displayFont,
+                fontWeight: FontWeight.w600,
+                color: p.textPrimary,
+              ),
+            ),
+            if (prev != null && prev.changePercentage != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: prev.trend == 'UP'
+                      ? p.expense.withValues(alpha: 0.14)
+                      : p.secondarySurface,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  prev.trend == 'UP'
+                      ? '+${prev.changePercentage!.toStringAsFixed(0)}% vs last mo'
+                      : '${prev.changePercentage!.toStringAsFixed(0)}% vs last mo',
+                  style: DuoTypography.secondaryLabelMedium.copyWith(
+                    fontFamily: DuoTypography.displayFont,
+                    fontSize: 11,
+                    color: prev.trend == 'UP'
+                        ? p.expense
+                        : p.income,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: p.divider),
+            boxShadow: p.subtleShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Highest Category: ${top.category}',
+                    style: DuoTypography.bodyMedium.copyWith(
+                      fontFamily: DuoTypography.displayFont,
+                      fontWeight: FontWeight.w600,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    DuoFormatters.formatCurrency(top.total),
+                    style: DuoTypography.financialListAmount.copyWith(
+                      fontFamily: DuoTypography.displayFont,
+                      color: p.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              ...summary.categories.take(4).map((cat) {
+                final color = DuoFormatters.colorForCategory(cat.category);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            cat.category,
+                            style: DuoTypography.secondaryLabelMedium.copyWith(
+                              fontFamily: DuoTypography.displayFont,
+                              color: p.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '${DuoFormatters.formatCurrency(cat.total)} (${cat.percentage.toStringAsFixed(0)}%)',
+                            style: DuoTypography.secondaryLabelMedium.copyWith(
+                              fontFamily: DuoTypography.displayFont,
+                              color: p.textSecondary,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: (cat.percentage / 100).clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: p.secondarySurface,
+                          valueColor: AlwaysStoppedAnimation<Color>(color),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _DetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: DuoTypography.secondaryLabel.copyWith(
+              fontFamily: DuoTypography.displayFont,
+              color: DuoColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: DuoTypography.bodyMedium.copyWith(
+                fontFamily: DuoTypography.displayFont,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

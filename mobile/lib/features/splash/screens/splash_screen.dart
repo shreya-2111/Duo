@@ -140,8 +140,9 @@ class _SplashScreenState extends State<SplashScreen>
     final shortestSide = MediaQuery.sizeOf(context).shortestSide;
     final double logoSize = (shortestSide * 0.26).clamp(84.0, 128.0);
 
+    final p = context.duoColors;
     return Scaffold(
-      backgroundColor: DuoColors.background,
+      backgroundColor: p.background,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -171,6 +172,7 @@ class _SplashScreenState extends State<SplashScreen>
                     style: DuoTypography.financialDisplay.copyWith(
                       letterSpacing: -0.6,
                       height: 1.1,
+                      color: p.textPrimary,
                     ),
                   ),
                 ),
@@ -183,7 +185,7 @@ class _SplashScreenState extends State<SplashScreen>
                       'Money Managed. Tasks Shared.',
                       textAlign: TextAlign.center,
                       style: DuoTypography.body.copyWith(
-                        color: DuoColors.textSecondary,
+                        color: p.textSecondary,
                       ),
                     ),
                   ),

@@ -25,6 +25,7 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     final todayLabel = DateFormat('EEE, d MMM yyyy').format(DateTime.now());
     final initial = firstName.trim().isNotEmpty ? firstName.trim()[0].toUpperCase() : 'U';
 
@@ -48,15 +49,15 @@ class DashboardHeader extends StatelessWidget {
                 fontFamily: DuoTypography.displayFont,
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
-                color: DuoColors.deepForest,
+                color: p.textPrimary,
               ),
             ),
             const Spacer(),
             // Notification Icon Button
             Material(
-              color: DuoColors.surface,
+              color: p.surface,
               shape: CircleBorder(
-                side: BorderSide(color: DuoColors.border.withValues(alpha: 0.9)),
+                side: BorderSide(color: p.divider.withValues(alpha: 0.9)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -67,10 +68,10 @@ class DashboardHeader extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.notifications_none_rounded,
                         size: 20,
-                        color: DuoColors.textPrimary,
+                        color: p.textPrimary,
                       ),
                       if (unreadNotifications > 0)
                         Positioned(
@@ -79,8 +80,8 @@ class DashboardHeader extends StatelessWidget {
                           child: Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: DuoColors.gold,
+                            decoration: BoxDecoration(
+                              color: p.accent,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -93,9 +94,9 @@ class DashboardHeader extends StatelessWidget {
             const SizedBox(width: 10),
             // Profile Avatar
             Material(
-              color: DuoColors.sageSurface,
+              color: p.secondarySurface,
               shape: CircleBorder(
-                side: BorderSide(color: DuoColors.primary.withValues(alpha: 0.2)),
+                side: BorderSide(color: p.primary.withValues(alpha: 0.25)),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -108,7 +109,7 @@ class DashboardHeader extends StatelessWidget {
                       initial,
                       style: DuoTypography.cardHeading.copyWith(
                         fontFamily: DuoTypography.displayFont,
-                        color: DuoColors.primary,
+                        color: p.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -126,7 +127,7 @@ class DashboardHeader extends StatelessWidget {
             fontFamily: DuoTypography.displayFont,
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: DuoColors.textPrimary,
+            color: p.textPrimary,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -136,7 +137,7 @@ class DashboardHeader extends StatelessWidget {
           todayLabel,
           style: DuoTypography.secondaryLabelMedium.copyWith(
             fontFamily: DuoTypography.displayFont,
-            color: DuoColors.textSecondary,
+            color: p.textSecondary,
           ),
         ),
       ],

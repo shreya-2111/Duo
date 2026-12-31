@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: DuoColors.background,
+        backgroundColor: context.duoColors.background,
         body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

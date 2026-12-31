@@ -19,6 +19,7 @@ class TodayTasksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,20 +34,21 @@ class TodayTasksSection extends StatelessWidget {
                   style: DuoTypography.sectionTitle.copyWith(
                     fontFamily: DuoTypography.displayFont,
                     fontWeight: FontWeight.w600,
+                    color: p.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: DuoColors.sageSurface,
+                    color: p.secondarySurface,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '${tasks.length}',
                     style: DuoTypography.secondaryLabelMedium.copyWith(
                       fontFamily: DuoTypography.displayFont,
-                      color: DuoColors.primary,
+                      color: p.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -65,7 +67,7 @@ class TodayTasksSection extends StatelessWidget {
                 style: DuoTypography.button.copyWith(
                   fontFamily: DuoTypography.displayFont,
                   fontSize: 13,
-                  color: DuoColors.primary,
+                  color: p.primary,
                 ),
               ),
             ),
@@ -79,23 +81,23 @@ class TodayTasksSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              color: DuoColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: DuoColors.border),
-              boxShadow: DuoColors.subtleShadow,
+              border: Border.all(color: p.divider),
+              boxShadow: p.subtleShadow,
             ),
             child: Column(
               children: [
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: DuoColors.sageSurface,
+                  decoration: BoxDecoration(
+                    color: p.secondarySurface,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.task_alt_rounded,
-                    color: DuoColors.primary,
+                    color: p.primary,
                     size: 22,
                   ),
                 ),
@@ -105,6 +107,7 @@ class TodayTasksSection extends StatelessWidget {
                   style: DuoTypography.cardHeading.copyWith(
                     fontFamily: DuoTypography.displayFont,
                     fontSize: 15,
+                    color: p.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -112,7 +115,7 @@ class TodayTasksSection extends StatelessWidget {
                   'No tasks scheduled for today.',
                   style: DuoTypography.secondaryLabel.copyWith(
                     fontFamily: DuoTypography.displayFont,
-                    color: DuoColors.textSecondary,
+                    color: p.textSecondary,
                   ),
                 ),
               ],
@@ -121,10 +124,10 @@ class TodayTasksSection extends StatelessWidget {
         else
           Container(
             decoration: BoxDecoration(
-              color: DuoColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: DuoColors.border),
-              boxShadow: DuoColors.subtleShadow,
+              border: Border.all(color: p.divider),
+              boxShadow: p.subtleShadow,
             ),
             child: Column(
               children: List.generate(tasks.length, (index) {
@@ -162,6 +165,7 @@ class _TodayTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     final String? timeLabel = (task.dueTime != null && task.dueTime!.trim().isNotEmpty)
         ? task.dueTime!.trim()
         : (task.dueDate != null
@@ -184,15 +188,15 @@ class _TodayTaskRow extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: task.isDone ? DuoColors.primary : Colors.transparent,
+                  color: task.isDone ? p.primary : Colors.transparent,
                   borderRadius: BorderRadius.circular(7),
                   border: Border.all(
-                    color: task.isDone ? DuoColors.primary : DuoColors.textMuted,
+                    color: task.isDone ? p.primary : p.textMuted,
                     width: 1.8,
                   ),
                 ),
                 child: task.isDone
-                    ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                    ? Icon(Icons.check_rounded, size: 16, color: p.isDark ? p.background : Colors.white)
                     : null,
               ),
             ),
@@ -207,7 +211,7 @@ class _TodayTaskRow extends StatelessWidget {
                       fontFamily: DuoTypography.displayFont,
                       fontWeight: FontWeight.w500,
                       decoration: task.isDone ? TextDecoration.lineThrough : null,
-                      color: task.isDone ? DuoColors.textMuted : DuoColors.textPrimary,
+                      color: task.isDone ? p.textMuted : p.textPrimary,
                     ),
                     child: Text(
                       task.title,
@@ -221,13 +225,13 @@ class _TodayTaskRow extends StatelessWidget {
                       _PriorityTag(priority: task.priority),
                       if (timeLabel != null && timeLabel.isNotEmpty) ...[
                         const SizedBox(width: 8),
-                        const Icon(Icons.schedule_rounded, size: 12, color: DuoColors.textSecondary),
+                        Icon(Icons.schedule_rounded, size: 12, color: p.textSecondary),
                         const SizedBox(width: 3),
                         Text(
                           timeLabel,
                           style: DuoTypography.secondaryLabel.copyWith(
                             fontFamily: DuoTypography.displayFont,
-                            color: DuoColors.textSecondary,
+                            color: p.textSecondary,
                             fontSize: 11.5,
                           ),
                         ),
@@ -237,7 +241,7 @@ class _TodayTaskRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: DuoColors.textMuted),
+            Icon(Icons.chevron_right_rounded, size: 18, color: p.textMuted),
           ],
         ),
       ),

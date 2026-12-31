@@ -24,16 +24,17 @@ class _QuickActionCardState extends State<QuickActionCard> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     return AnimatedScale(
       scale: _pressed ? 0.97 : 1.0,
       duration: const Duration(milliseconds: 110),
       curve: Curves.easeOut,
       child: Container(
         decoration: BoxDecoration(
-          color: DuoColors.surface,
+          color: p.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: DuoColors.border),
-          boxShadow: DuoColors.subtleShadow,
+          border: Border.all(color: p.divider),
+          boxShadow: p.subtleShadow,
         ),
         child: Material(
           color: Colors.transparent,
@@ -50,12 +51,12 @@ class _QuickActionCardState extends State<QuickActionCard> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: DuoColors.sageSurface,
+                      color: p.secondarySurface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       widget.icon,
-                      color: DuoColors.primary,
+                      color: p.primary,
                       size: 21,
                     ),
                   ),
@@ -70,6 +71,7 @@ class _QuickActionCardState extends State<QuickActionCard> {
                             fontFamily: DuoTypography.displayFont,
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
+                            color: p.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -79,7 +81,7 @@ class _QuickActionCardState extends State<QuickActionCard> {
                           widget.subtitle,
                           style: DuoTypography.secondaryLabel.copyWith(
                             fontFamily: DuoTypography.displayFont,
-                            color: DuoColors.textSecondary,
+                            color: p.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

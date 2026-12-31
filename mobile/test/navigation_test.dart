@@ -19,7 +19,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Money screen is visible
-    expect(find.text('My Money'), findsOneWidget);
+    expect(find.text('Transaction History'), findsOneWidget);
 
     // Trigger system back on Money tab
     await tester.binding.handlePopRoute();

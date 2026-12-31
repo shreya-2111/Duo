@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/models/task_model.dart';
 import '../../../core/network/task_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../widgets/productivity_overview_card.dart';
+import '../widgets/task_calendar.dart';
+import '../widgets/task_card.dart';
+import '../widgets/task_filter_bottom_sheet.dart';
+import '../widgets/task_search_bar.dart';
+import '../widgets/task_statistics_card.dart';
+import '../widgets/tasks_header.dart';
 import 'add_task_screen.dart';
 
 class MyTasksScreen extends StatefulWidget {
@@ -13,30 +20,27 @@ class MyTasksScreen extends StatefulWidget {
   State<MyTasksScreen> createState() => _MyTasksScreenState();
 }
 
-class _MyTasksScreenState extends State<MyTasksScreen> {
+class _MyTasksScreenState extends State<MyTasksScreen>
+    with SingleTickerProviderStateMixin {
   bool _isCalendarView = false;
-
-  String _selectedFilter = 'Pending'; // 'Pending', 'Today', 'In Progress', 'Completed', 'Overdue', 'All'
-  String _selectedCategory = 'All';
+  String _selectedTab = 'All'; // All, Today, Upcoming, Completed
+  TaskFilterState _filters = const TaskFilterState();
   String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
 
   DateTime _selectedCalendarDate = DateTime.now();
   DateTime _calendarMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
 
   bool _isLoading = true;
   String? _errorMessage;
-  List<TaskModel> _tasks = [];
+  List<TaskModel> _allTasks = [];
 
-  final List<String> _filterTabs = [
-    'Pending',
-    'Today',
-    'In Progress',
-    'Completed',
-    'Overdue',
-    'All',
-  ];
+  late final AnimationController _fadeController;
+  late final Animation<double> _fadeAnimation;
 
-  final List<String> _categories = [
+  static const List<String> _tabs = ['All', 'Today', 'Upcoming', 'Completed'];
+
+  static const List<String> _categories = [
     'All',
     'General',
     'Work',
@@ -50,7 +54,23 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
   @override
   void initState() {
     super.initState();
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeOut,
+    );
+    _fadeController.forward();
     _loadTasks();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _fadeController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadTasks() async {
@@ -60,37 +80,10 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
     });
 
     try {
-      String? filterArg;
-      String? statusArg;
-      String? dueDateArg;
-
-      if (_isCalendarView) {
-        dueDateArg = DuoFormatters.apiDate(_selectedCalendarDate);
-      } else {
-        if (_selectedFilter == 'Today') {
-          filterArg = 'TODAY';
-        } else if (_selectedFilter == 'Overdue') {
-          filterArg = 'OVERDUE';
-        } else if (_selectedFilter == 'Pending') {
-          statusArg = 'PENDING';
-        } else if (_selectedFilter == 'In Progress') {
-          statusArg = 'IN_PROGRESS';
-        } else if (_selectedFilter == 'Completed') {
-          statusArg = 'COMPLETED';
-        }
-      }
-
-      final tasks = await TaskService.getTasks(
-        filter: filterArg,
-        status: statusArg,
-        category: _selectedCategory,
-        search: _searchQuery,
-        dueDate: dueDateArg,
-      );
-
+      final tasks = await TaskService.getTasks();
       if (mounted) {
         setState(() {
-          _tasks = tasks;
+          _allTasks = tasks;
           _isLoading = false;
         });
       }
@@ -112,20 +105,178 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
     }
   }
 
-  void _previousCalendarMonth() {
+  Future<void> _deleteTask(TaskModel task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Task?'),
+        content: Text('Are you sure you want to delete "${task.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: DuoColors.expenseRed,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      final res = await TaskService.deleteTask(task.id);
+      if (res.success && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Task deleted successfully.')),
+        );
+        _loadTasks();
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res.errorMessage ?? 'Could not delete task.'),
+            backgroundColor: DuoColors.expenseRed,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _openAddOrEditTask([TaskModel? task]) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddTaskScreen(
+          taskToEdit: task,
+          initialDueDate:
+              task == null && _isCalendarView ? _selectedCalendarDate : null,
+        ),
+      ),
+    );
+    if (changed == true) _loadTasks();
+  }
+
+  Future<void> _openFilterSheet() async {
+    final result = await showModalBottomSheet<TaskFilterState>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DuoColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => TaskFilterBottomSheet(
+        initial: _filters,
+        categories: _categories,
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() => _filters = result);
+    }
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
     setState(() {
-      _calendarMonth = DateTime(_calendarMonth.year, _calendarMonth.month - 1, 1);
+      _searchQuery = '';
+      _filters = const TaskFilterState();
+      _selectedTab = 'All';
     });
   }
 
-  void _nextCalendarMonth() {
-    setState(() {
-      _calendarMonth = DateTime(_calendarMonth.year, _calendarMonth.month + 1, 1);
-    });
+  DateTime? _parseLocalDate(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return null;
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
+  List<TaskModel> get _visibleTasks {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return _allTasks.where((task) {
+      final due = _parseLocalDate(task.dueDate);
+
+      if (_isCalendarView) {
+        final target = DateTime(
+          _selectedCalendarDate.year,
+          _selectedCalendarDate.month,
+          _selectedCalendarDate.day,
+        );
+        if (due != target) return false;
+      } else {
+        if (_selectedTab == 'Today') {
+          if (due != today) return false;
+        } else if (_selectedTab == 'Upcoming') {
+          if (task.isDone || due == null || !due.isAfter(today)) return false;
+        } else if (_selectedTab == 'Completed') {
+          if (!task.isDone) return false;
+        }
+      }
+
+      if (_filters.priority != 'All' &&
+          task.priority.toUpperCase() != _filters.priority) {
+        return false;
+      }
+      if (_filters.category != 'All' &&
+          task.category.toLowerCase() != _filters.category.toLowerCase()) {
+        return false;
+      }
+      if (_filters.status != 'All') {
+        if (_filters.status == 'Pending' && task.status != 'PENDING') {
+          return false;
+        }
+        if (_filters.status == 'In Progress' && task.status != 'IN_PROGRESS') {
+          return false;
+        }
+        if (_filters.status == 'Completed' && !task.isDone) {
+          return false;
+        }
+      }
+      if (_filters.dueDate != null) {
+        final target = DateTime(
+          _filters.dueDate!.year,
+          _filters.dueDate!.month,
+          _filters.dueDate!.day,
+        );
+        if (due != target) return false;
+      }
+      if (_searchQuery.trim().isNotEmpty) {
+        final q = _searchQuery.trim().toLowerCase();
+        final matches = task.title.toLowerCase().contains(q) ||
+            task.description.toLowerCase().contains(q) ||
+            task.category.toLowerCase().contains(q);
+        if (!matches) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  Set<String> get _taskDateKeys {
+    final keys = <String>{};
+    for (final t in _allTasks) {
+      final d = _parseLocalDate(t.dueDate);
+      if (d != null) {
+        keys.add(DuoFormatters.apiDate(d));
+      }
+    }
+    return keys;
   }
 
   @override
   Widget build(BuildContext context) {
+    final totalTasks = _allTasks.length;
+    final completedTasks = _allTasks.where((t) => t.isDone).length;
+    final pendingTasks = totalTasks - completedTasks;
+    final visible = _visibleTasks;
+    final hasSearchOrAdvFilter =
+        _filters.activeCount > 0 || _searchQuery.trim().isNotEmpty;
+
     return PopScope(
       canPop: !_isCalendarView,
       onPopInvokedWithResult: (didPop, result) {
@@ -135,578 +286,289 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: DuoColors.background,
-        appBar: AppBar(
-          leading: _isCalendarView
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  tooltip: 'Back to Tasks List',
-                  onPressed: () => setState(() => _isCalendarView = false),
-                )
-              : (widget.onBack != null || Navigator.canPop(context))
-                  ? IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      tooltip: 'Back',
-                      onPressed: () {
-                        if (widget.onBack != null) {
-                          widget.onBack!();
-                        } else {
-                          Navigator.of(context).maybePop();
-                        }
-                      },
-                    )
-                  : null,
-          title: Text(_isCalendarView ? 'Calendar View' : 'My Tasks'),
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isCalendarView ? Icons.view_agenda_rounded : Icons.calendar_month_rounded,
-              color: DuoColors.primary,
-            ),
-            tooltip: _isCalendarView ? 'Switch to List View' : 'Switch to Calendar View',
-            onPressed: () {
-              setState(() => _isCalendarView = !_isCalendarView);
-              _loadTasks();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_circle, color: DuoColors.primary, size: 28),
-            tooltip: 'Add Task',
-            onPressed: () async {
-              final added = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AddTaskScreen(
-                    initialDueDate: _isCalendarView ? _selectedCalendarDate : null,
-                  ),
+        backgroundColor: context.duoColors.background,
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: _loadTasks,
+            color: DuoColors.primary,
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
                 ),
-              );
-              if (added == true) _loadTasks();
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: DuoColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_task_rounded),
-        label: Text(_isCalendarView ? 'Add on Selected Date' : 'New Task'),
-        onPressed: () async {
-          final added = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddTaskScreen(
-                initialDueDate: _isCalendarView ? _selectedCalendarDate : null,
-              ),
-            ),
-          );
-          if (added == true) _loadTasks();
-        },
-      ),
-      body: RefreshIndicator(
-        onRefresh: _loadTasks,
-        color: DuoColors.primary,
-        child: Column(
-          children: [
-            if (_isCalendarView) ...[
-              _buildCalendarHeaderAndStrip(),
-            ] else ...[
-              // Search Input + Filter Button (Status & Category) on the same line
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        onChanged: (val) {
-                          _searchQuery = val;
-                          _loadTasks();
-                        },
-                        decoration: InputDecoration(
-                          hintText: 'Search tasks by title, category...',
-                          prefixIcon: const Icon(Icons.search_rounded, color: DuoColors.primary, size: 20),
-                          suffixIcon: _searchQuery.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.clear, size: 18),
-                                  onPressed: () {
-                                    _searchQuery = '';
-                                    _loadTasks();
-                                  },
-                                )
-                              : null,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        ),
-                      ),
+                    // A. Header (Single Add Task button + Calendar shortcut)
+                    TasksHeader(
+                      isCalendarView: _isCalendarView,
+                      onToggleCalendar: () {
+                        setState(() => _isCalendarView = !_isCalendarView);
+                      },
+                      onAddTask: () => _openAddOrEditTask(),
                     ),
-                    const SizedBox(width: 10),
-                    Builder(
-                      builder: (context) {
-                        final hasCustomFilter =
-                            _selectedFilter != 'Pending' || _selectedCategory != 'All';
-                        final activeCount =
-                            (_selectedFilter != 'Pending' ? 1 : 0) +
-                            (_selectedCategory != 'All' ? 1 : 0);
-                        final String label;
-                        if (activeCount == 2) {
-                          label = 'Filter (2)';
-                        } else if (_selectedCategory != 'All') {
-                          label = _selectedCategory;
-                        } else if (_selectedFilter != 'Pending') {
-                          label = _selectedFilter;
-                        } else {
-                          label = 'Filter';
-                        }
+                    const SizedBox(height: 18),
 
-                        return InkWell(
-                          onTap: _showTaskFilterSheet,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            height: 48,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: hasCustomFilter ? DuoColors.primary : Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: hasCustomFilter ? DuoColors.primary : DuoColors.border,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.tune_rounded,
-                                  size: 18,
-                                  color: hasCustomFilter ? Colors.white : DuoColors.primary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  label,
-                                  style: DuoTypography.button.copyWith(
-                                    fontSize: 13,
-                                    color: hasCustomFilter ? Colors.white : DuoColors.textPrimary,
-                                  ),
-                                ),
-                              ],
+                    if (_isCalendarView) ...[
+                      // Calendar View
+                      TaskCalendar(
+                        calendarMonth: _calendarMonth,
+                        selectedDate: _selectedCalendarDate,
+                        taskDateKeys: _taskDateKeys,
+                        onPreviousMonth: () {
+                          setState(() {
+                            _calendarMonth = DateTime(
+                              _calendarMonth.year,
+                              _calendarMonth.month - 1,
+                              1,
+                            );
+                          });
+                        },
+                        onNextMonth: () {
+                          setState(() {
+                            _calendarMonth = DateTime(
+                              _calendarMonth.year,
+                              _calendarMonth.month + 1,
+                              1,
+                            );
+                          });
+                        },
+                        onSelectDate: (date) {
+                          setState(() => _selectedCalendarDate = date);
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                    ] else ...[
+                      // B. Productivity Overview Card
+                      ProductivityOverviewCard(
+                        totalTasks: totalTasks,
+                        completedTasks: completedTasks,
+                        pendingTasks: pendingTasks,
+                      ),
+                      const SizedBox(height: 14),
+
+                      // C. Three Compact Task Statistics
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TaskStatisticsCard(
+                              label: 'Total Tasks',
+                              count: totalTasks,
+                              icon: Icons.layers_outlined,
+                              accentColor: DuoColors.primary,
+                              onTap: () => setState(() => _selectedTab = 'All'),
                             ),
                           ),
-                        );
-                      },
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TaskStatisticsCard(
+                              label: 'Pending',
+                              count: pendingTasks,
+                              icon: Icons.pending_actions_rounded,
+                              accentColor: DuoColors.gold,
+                              onTap: () =>
+                                  setState(() => _selectedTab = 'Today'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TaskStatisticsCard(
+                              label: 'Completed',
+                              count: completedTasks,
+                              icon: Icons.task_alt_rounded,
+                              accentColor: DuoColors.incomeGreen,
+                              onTap: () =>
+                                  setState(() => _selectedTab = 'Completed'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // D. Search & Filter
+                      TaskSearchBar(
+                        controller: _searchController,
+                        searchQuery: _searchQuery,
+                        activeFilterCount: _filters.activeCount,
+                        onChanged: (val) => setState(() => _searchQuery = val),
+                        onClear: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                        onFilterTap: _openFilterSheet,
+                      ),
+                      const SizedBox(height: 12),
+
+                      TaskFilterTabs(
+                        tabs: _tabs,
+                        selectedTab: _selectedTab,
+                        onSelectTab: (tab) => setState(() => _selectedTab = tab),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+
+                    // Section Heading
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _isCalendarView
+                              ? 'Tasks on ${DuoFormatters.formatDate(_selectedCalendarDate)}'
+                              : '$_selectedTab Tasks',
+                          style: DuoTypography.sectionTitle.copyWith(
+                            fontFamily: DuoTypography.displayFont,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (hasSearchOrAdvFilter)
+                          TextButton(
+                            onPressed: _clearAllFilters,
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Clear All'),
+                          )
+                        else
+                          Text(
+                            '${visible.length} items',
+                            style: DuoTypography.secondaryLabel.copyWith(
+                              fontFamily: DuoTypography.displayFont,
+                              color: DuoColors.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
+                    const SizedBox(height: 12),
+
+                    // Task List / States
+                    if (_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: DuoColors.primary,
+                          ),
+                        ),
+                      )
+                    else if (_errorMessage != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: DuoColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: DuoColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_rounded,
+                              size: 42,
+                              color: DuoColors.textSecondary,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              _errorMessage!,
+                              textAlign: TextAlign.center,
+                              style: DuoTypography.body.copyWith(
+                                color: DuoColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            ElevatedButton.icon(
+                              onPressed: _loadTasks,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: const Text('Try Again'),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (visible.isEmpty)
+                      _buildContextualEmptyState(hasSearchOrAdvFilter)
+                    else
+                      Column(
+                        children: visible.map((task) {
+                          return TaskCard(
+                            task: task,
+                            onToggle: () => _toggleTaskStatus(task),
+                            onTap: () => _openAddOrEditTask(task),
+                            onEdit: () => _openAddOrEditTask(task),
+                            onDelete: () => _deleteTask(task),
+                          );
+                        }).toList(),
+                      ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
-            ],
-
-            const SizedBox(height: 6),
-
-            // Tasks List
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: DuoColors.primary))
-                  : _errorMessage != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.cloud_off_rounded, size: 48, color: DuoColors.textSecondary),
-                                const SizedBox(height: 12),
-                                Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: DuoColors.textSecondary)),
-                                const SizedBox(height: 16),
-                                ElevatedButton.icon(
-                                  onPressed: _loadTasks,
-                                  icon: const Icon(Icons.refresh),
-                                  label: const Text('Try Again'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : _tasks.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.assignment_turned_in_outlined, size: 54, color: DuoColors.border),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    _isCalendarView
-                                        ? 'No tasks due on ${DuoFormatters.formatDate(_selectedCalendarDate)}.'
-                                        : 'No tasks found. Tap + to add one!',
-                                    style: const TextStyle(color: DuoColors.textSecondary),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  ElevatedButton.icon(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: DuoColors.primary,
-                                      foregroundColor: Colors.white,
-                                    ),
-                                    icon: const Icon(Icons.add, size: 18),
-                                    label: const Text('Add Task'),
-                                    onPressed: () async {
-                                      final added = await Navigator.push<bool>(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => AddTaskScreen(
-                                            initialDueDate: _isCalendarView ? _selectedCalendarDate : null,
-                                          ),
-                                        ),
-                                      );
-                                      if (added == true) _loadTasks();
-                                    },
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              itemCount: _tasks.length,
-                              itemBuilder: (context, index) {
-                                final task = _tasks[index];
-                                return _buildTaskCard(task);
-                              },
-                            ),
             ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-  Widget _buildCalendarHeaderAndStrip() {
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    final monthTitle = '${monthNames[_calendarMonth.month - 1]} ${_calendarMonth.year}';
-    final daysInMonth = DateUtils.getDaysInMonth(_calendarMonth.year, _calendarMonth.month);
-
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          // Month Selector Row
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left_rounded, color: DuoColors.primary),
-                  onPressed: _previousCalendarMonth,
-                ),
-                Text(
-                  monthTitle,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right_rounded, color: DuoColors.primary),
-                  onPressed: _nextCalendarMonth,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-
-          // Horizontal Date Strip
-          SizedBox(
-            height: 72,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: daysInMonth,
-              itemBuilder: (context, idx) {
-                final day = idx + 1;
-                final date = DateTime(_calendarMonth.year, _calendarMonth.month, day);
-                final isSelected = date.year == _selectedCalendarDate.year &&
-                    date.month == _selectedCalendarDate.month &&
-                    date.day == _selectedCalendarDate.day;
-
-                const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-                final weekday = weekdayNames[date.weekday - 1];
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => _selectedCalendarDate = date);
-                    _loadTasks();
-                  },
-                  child: Container(
-                    width: 52,
-                    margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isSelected ? DuoColors.primary : DuoColors.softMint,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected ? DuoColors.primary : DuoColors.border,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          weekday,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: isSelected ? Colors.white70 : DuoColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$day',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : DuoColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTaskCard(TaskModel task) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        onTap: () async {
-          final updated = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddTaskScreen(taskToEdit: task),
-            ),
-          );
-          if (updated == true) _loadTasks();
-        },
-        leading: IconButton(
-          icon: Icon(
-            task.isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-            color: task.isDone ? DuoColors.success : DuoColors.textMuted,
-            size: 24,
-          ),
-          onPressed: () => _toggleTaskStatus(task),
-        ),
-        title: Text(
-          task.title,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14.5,
-            decoration: task.isDone ? TextDecoration.lineThrough : null,
-            color: task.isDone ? DuoColors.textMuted : DuoColors.textPrimary,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (task.description.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text(
-                task.description,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: DuoColors.textSecondary),
-              ),
-            ],
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                _buildPriorityBadge(task.priority),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: DuoColors.softMint,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    task.category,
-                    style: const TextStyle(fontSize: 10, color: DuoColors.primary, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (task.dueDate != null)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 11,
-                        color: task.isOverdue ? DuoColors.overBudget : DuoColors.textSecondary,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        DuoFormatters.formatShortDate(DateTime.tryParse(task.dueDate!) ?? DateTime.now()),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: task.isOverdue ? FontWeight.bold : FontWeight.normal,
-                          color: task.isOverdue ? DuoColors.overBudget : DuoColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                if (task.hasReminder)
-                  const Icon(Icons.notifications_active_outlined, size: 12, color: DuoColors.primary),
-                if (task.repeatType != 'NONE')
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: DuoColors.softMint.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      task.repeatType,
-                      style: const TextStyle(fontSize: 9.5, color: DuoColors.success, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right_rounded, size: 18, color: DuoColors.textMuted),
-      ),
-    );
-  }
-
-  void _showTaskFilterSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Filter Tasks', style: DuoTypography.sectionTitle),
-                  if (_selectedFilter != 'Pending' || _selectedCategory != 'All')
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          _selectedFilter = 'Pending';
-                          _selectedCategory = 'All';
-                        });
-                        Navigator.pop(ctx);
-                        _loadTasks();
-                      },
-                      child: const Text('Reset'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Status',
-                style: DuoTypography.secondaryLabelMedium.copyWith(color: DuoColors.textSecondary),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _filterTabs.map((f) {
-                  final isSelected = _selectedFilter == f;
-                  return FilterChip(
-                    selected: isSelected,
-                    label: Text(f),
-                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
-                      color: isSelected ? Colors.white : DuoColors.textPrimary,
-                    ),
-                    backgroundColor: DuoColors.background,
-                    selectedColor: DuoColors.primary,
-                    checkmarkColor: Colors.white,
-                    side: BorderSide(
-                      color: isSelected ? DuoColors.primary : DuoColors.border,
-                    ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    onSelected: (_) {
-                      setState(() => _selectedFilter = f);
-                      Navigator.pop(ctx);
-                      _loadTasks();
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Category',
-                style: DuoTypography.secondaryLabelMedium.copyWith(color: DuoColors.textSecondary),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _categories.map((cat) {
-                  final isSelected = _selectedCategory == cat;
-                  return FilterChip(
-                    selected: isSelected,
-                    label: Text(cat),
-                    labelStyle: DuoTypography.secondaryLabelMedium.copyWith(
-                      color: isSelected ? Colors.white : DuoColors.textPrimary,
-                    ),
-                    backgroundColor: DuoColors.background,
-                    selectedColor: DuoColors.primary,
-                    checkmarkColor: Colors.white,
-                    side: BorderSide(
-                      color: isSelected ? DuoColors.primary : DuoColors.border,
-                    ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    onSelected: (_) {
-                      setState(() => _selectedCategory = cat);
-                      Navigator.pop(ctx);
-                      _loadTasks();
-                    },
-                  );
-                }).toList(),
-              ),
-            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPriorityBadge(String priority) {
-    Color bg;
-    Color fg;
-    switch (priority.toUpperCase()) {
-      case 'HIGH':
-        bg = DuoColors.overBudget.withValues(alpha: 0.12);
-        fg = DuoColors.overBudget;
-        break;
-      case 'LOW':
-        bg = DuoColors.softMint.withValues(alpha: 0.5);
-        fg = DuoColors.success;
-        break;
-      default:
-        bg = DuoColors.warning80.withValues(alpha: 0.14);
-        fg = DuoColors.warning80;
+  Widget _buildContextualEmptyState(bool hasSearchOrAdvFilter) {
+    if (_isCalendarView) {
+      return TaskEmptyState(
+        icon: Icons.event_available_rounded,
+        heading: 'No tasks on this date',
+        description:
+            'Nothing scheduled for ${DuoFormatters.formatDate(_selectedCalendarDate)}.',
+        actionLabel: 'Add Task',
+        onAction: () => _openAddOrEditTask(),
+      );
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        priority,
-        style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold),
-      ),
-    );
+
+    if (hasSearchOrAdvFilter) {
+      return TaskEmptyState(
+        icon: Icons.search_off_rounded,
+        heading: 'No matching tasks',
+        description: 'Try adjusting your search query or active filters.',
+        actionLabel: 'Clear Filters',
+        onAction: _clearAllFilters,
+      );
+    }
+
+    switch (_selectedTab) {
+      case 'Today':
+        return TaskEmptyState(
+          icon: Icons.wb_sunny_outlined,
+          heading: 'No tasks due today',
+          description: 'You have a clear schedule for today.',
+          actionLabel: 'Add Task',
+          onAction: () => _openAddOrEditTask(),
+        );
+      case 'Upcoming':
+        return TaskEmptyState(
+          icon: Icons.upcoming_outlined,
+          heading: 'No upcoming tasks',
+          description: 'Future scheduled tasks will appear here.',
+          actionLabel: 'Add Task',
+          onAction: () => _openAddOrEditTask(),
+        );
+      case 'Completed':
+        return const TaskEmptyState(
+          icon: Icons.check_circle_outline_rounded,
+          heading: 'No completed tasks yet',
+          description: 'Check off a task to track your progress here.',
+        );
+      default:
+        return TaskEmptyState(
+          icon: Icons.checklist_rounded,
+          heading: 'No tasks yet',
+          description: 'Create your first personal task to stay organized.',
+          actionLabel: 'Add Task',
+          onAction: () => _openAddOrEditTask(),
+        );
+    }
   }
 }

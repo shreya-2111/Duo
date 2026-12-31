@@ -49,7 +49,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: DuoColors.background,
+        backgroundColor: context.duoColors.background,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
@@ -64,7 +64,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
     if (_errorMessage != null || _data == null) {
       return Scaffold(
-        backgroundColor: DuoColors.background,
+        backgroundColor: context.duoColors.background,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
@@ -108,7 +108,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final completionRate = totalTasks > 0 ? (completedTasks / totalTasks * 100) : 0.0;
 
     return Scaffold(
-      backgroundColor: DuoColors.background,
+      backgroundColor: context.duoColors.background,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),

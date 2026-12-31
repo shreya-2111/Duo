@@ -13,6 +13,7 @@ class CustomBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.duoColors;
     const items = [
       _NavItem(
         label: 'Home',
@@ -37,10 +38,10 @@ class CustomBottomNavigation extends StatelessWidget {
     ];
 
     return Container(
-      decoration: const BoxDecoration(
-        color: DuoColors.surface,
+      decoration: BoxDecoration(
+        color: palette.surface,
         border: Border(
-          top: BorderSide(color: DuoColors.border, width: 0.9),
+          top: BorderSide(color: palette.divider, width: 0.9),
         ),
       ),
       child: SafeArea(
@@ -66,7 +67,7 @@ class CustomBottomNavigation extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? DuoColors.sageSurface
+                                ? palette.secondarySurface
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(20),
                           ),
@@ -74,8 +75,8 @@ class CustomBottomNavigation extends StatelessWidget {
                             isSelected ? item.activeIcon : item.icon,
                             size: 22,
                             color: isSelected
-                                ? DuoColors.primary
-                                : DuoColors.textSecondary,
+                                ? palette.primary
+                                : palette.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -86,8 +87,8 @@ class CustomBottomNavigation extends StatelessWidget {
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected
-                                ? DuoColors.primary
-                                : DuoColors.textSecondary,
+                                ? palette.primary
+                                : palette.textSecondary,
                           ),
                         ),
                       ],

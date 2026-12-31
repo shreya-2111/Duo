@@ -69,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: DuoColors.background,
+        backgroundColor: context.duoColors.background,
         appBar: AppBar(
           leading: _currentPage > 0
               ? IconButton(

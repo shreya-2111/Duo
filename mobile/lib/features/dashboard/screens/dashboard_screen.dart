@@ -114,8 +114,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     final int pendingCount = _apiDashboard?.pendingCount ?? 0;
     final int unreadNotifications = _apiDashboard?.unreadNotifications ?? 0;
 
+    final p = context.duoColors;
     return Scaffold(
-      backgroundColor: DuoColors.background,
+      backgroundColor: p.background,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadRealData,
@@ -162,9 +163,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.cloud_off_rounded,
-                            color: DuoColors.expenseRed,
+                            color: p.expense,
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -172,7 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             child: Text(
                               _errorMessage!,
                               style: DuoTypography.secondaryLabel.copyWith(
-                                color: DuoColors.expenseRed,
+                                color: p.expense,
                               ),
                             ),
                           ),
@@ -377,10 +378,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: DuoColors.surface,
+                        color: p.surface,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: DuoColors.border),
-                        boxShadow: DuoColors.subtleShadow,
+                        border: Border.all(color: p.divider),
+                        boxShadow: p.subtleShadow,
                       ),
                       child: Column(
                         children: analytics.take(4).map((item) {
@@ -410,6 +411,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                               .copyWith(
                                             fontFamily:
                                                 DuoTypography.displayFont,
+                                            color: p.textPrimary,
                                           ),
                                         ),
                                       ],
@@ -420,6 +422,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                           .copyWith(
                                         fontFamily: DuoTypography.displayFont,
                                         fontSize: 13.5,
+                                        color: p.textPrimary,
                                       ),
                                     ),
                                   ],
@@ -431,7 +434,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     value:
                                         (item.percentage / 100).clamp(0.0, 1.0),
                                     minHeight: 6,
-                                    backgroundColor: DuoColors.sageSurface,
+                                    backgroundColor: p.secondarySurface,
                                     valueColor:
                                         AlwaysStoppedAnimation<Color>(color),
                                   ),

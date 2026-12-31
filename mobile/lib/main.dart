@@ -5,6 +5,7 @@ import 'features/splash/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeController.instance.loadTheme();
   runApp(const DuoApp());
 }
 
@@ -13,15 +14,19 @@ class DuoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: NavigationService.navigatorKey,
-      debugShowCheckedModeBanner: false,
-      title: 'Duo',
-      theme: AppTheme.lightTheme,
-      // Design direction: Strictly light mode, warm ivory and forest green
-      themeMode: ThemeMode.light,
-      home: const SplashScreen(),
+    return ListenableBuilder(
+      listenable: ThemeController.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          navigatorKey: NavigationService.navigatorKey,
+          debugShowCheckedModeBanner: false,
+          title: 'Duo',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeController.instance.themeMode,
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }
-

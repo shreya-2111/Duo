@@ -152,7 +152,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _handleBackAction();
       },
       child: Scaffold(
-        backgroundColor: DuoColors.background,
+        backgroundColor: context.duoColors.background,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),

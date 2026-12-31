@@ -17,6 +17,7 @@ class RecentTransactionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.duoColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -29,6 +30,7 @@ class RecentTransactionsSection extends StatelessWidget {
               style: DuoTypography.sectionTitle.copyWith(
                 fontFamily: DuoTypography.displayFont,
                 fontWeight: FontWeight.w600,
+                color: p.textPrimary,
               ),
             ),
             TextButton(
@@ -43,7 +45,7 @@ class RecentTransactionsSection extends StatelessWidget {
                 style: DuoTypography.button.copyWith(
                   fontFamily: DuoTypography.displayFont,
                   fontSize: 13,
-                  color: DuoColors.primary,
+                  color: p.primary,
                 ),
               ),
             ),
@@ -56,23 +58,23 @@ class RecentTransactionsSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              color: DuoColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: DuoColors.border),
-              boxShadow: DuoColors.subtleShadow,
+              border: Border.all(color: p.divider),
+              boxShadow: p.subtleShadow,
             ),
             child: Column(
               children: [
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: DuoColors.sageSurface,
+                  decoration: BoxDecoration(
+                    color: p.secondarySurface,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.receipt_long_rounded,
-                    color: DuoColors.primary,
+                    color: p.primary,
                     size: 22,
                   ),
                 ),
@@ -82,6 +84,7 @@ class RecentTransactionsSection extends StatelessWidget {
                   style: DuoTypography.cardHeading.copyWith(
                     fontFamily: DuoTypography.displayFont,
                     fontSize: 15,
+                    color: p.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -89,7 +92,7 @@ class RecentTransactionsSection extends StatelessWidget {
                   'Tap Add Expense to log your first transaction.',
                   style: DuoTypography.secondaryLabel.copyWith(
                     fontFamily: DuoTypography.displayFont,
-                    color: DuoColors.textSecondary,
+                    color: p.textSecondary,
                   ),
                 ),
               ],
@@ -98,10 +101,10 @@ class RecentTransactionsSection extends StatelessWidget {
         else
           Container(
             decoration: BoxDecoration(
-              color: DuoColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: DuoColors.border),
-              boxShadow: DuoColors.subtleShadow,
+              border: Border.all(color: p.divider),
+              boxShadow: p.subtleShadow,
             ),
             child: Column(
               children: List.generate(transactions.take(5).length, (index) {
@@ -121,7 +124,7 @@ class RecentTransactionsSection extends StatelessWidget {
                               width: 42,
                               height: 42,
                               decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.12),
+                                color: catColor.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -140,6 +143,7 @@ class RecentTransactionsSection extends StatelessWidget {
                                     style: DuoTypography.bodyMedium.copyWith(
                                       fontFamily: DuoTypography.displayFont,
                                       fontWeight: FontWeight.w600,
+                                      color: p.textPrimary,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -149,7 +153,7 @@ class RecentTransactionsSection extends StatelessWidget {
                                     '${exp.category} • ${exp.paymentMethod} • ${DuoFormatters.formatShortDate(exp.expenseDate)}',
                                     style: DuoTypography.secondaryLabel.copyWith(
                                       fontFamily: DuoTypography.displayFont,
-                                      color: DuoColors.textSecondary,
+                                      color: p.textSecondary,
                                       fontSize: 11.5,
                                     ),
                                     maxLines: 1,
@@ -163,7 +167,7 @@ class RecentTransactionsSection extends StatelessWidget {
                               '-${DuoFormatters.formatCurrency(exp.amount)}',
                               style: DuoTypography.financialListAmount.copyWith(
                                 fontFamily: DuoTypography.displayFont,
-                                color: DuoColors.expenseRed,
+                                color: p.expense,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
                               ),
