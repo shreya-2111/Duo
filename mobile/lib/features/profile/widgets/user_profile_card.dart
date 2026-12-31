@@ -86,25 +86,27 @@ class UserProfileCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          OutlinedButton(
+          TextButton.icon(
             onPressed: onEditProfile,
-            style: OutlinedButton.styleFrom(
+            style: TextButton.styleFrom(
               foregroundColor: p.primary,
-              side: BorderSide(color: p.divider),
-              backgroundColor: p.background,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              backgroundColor: p.secondarySurface,
+              side: BorderSide(color: p.primary.withValues(alpha: 0.2)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
               ),
             ),
-            child: Text(
+            icon: Icon(Icons.edit_outlined, size: 15, color: p.primary),
+            label: Text(
               'Edit',
               style: DuoTypography.secondaryLabelMedium.copyWith(
                 fontFamily: DuoTypography.displayFont,
                 color: p.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
               ),
             ),
           ),

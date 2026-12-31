@@ -117,25 +117,34 @@ class MonthlySpendingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              OutlinedButton.icon(
+              TextButton.icon(
                 onPressed: onBudgetTap,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                style: TextButton.styleFrom(
+                  backgroundColor: hasBudget
+                      ? Colors.white.withValues(alpha: 0.16)
+                      : Colors.white,
+                  foregroundColor: hasBudget ? Colors.white : DuoColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
-                icon: const Icon(Icons.tune_rounded, size: 15, color: Colors.white),
+                icon: Icon(
+                  hasBudget ? Icons.tune_rounded : Icons.add_rounded,
+                  size: 16,
+                ),
                 label: Text(
                   hasBudget ? 'Edit Budget' : 'Set Budget',
                   style: DuoTypography.secondaryLabelMedium.copyWith(
                     fontFamily: DuoTypography.displayFont,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    color: hasBudget ? Colors.white : DuoColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
                   ),
                 ),
               ),

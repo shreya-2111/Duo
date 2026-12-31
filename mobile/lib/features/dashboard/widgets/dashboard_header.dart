@@ -18,9 +18,10 @@ class DashboardHeader extends StatelessWidget {
 
   String _timeBasedGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    if (hour >= 17 && hour < 21) return 'Good evening';
+    return 'Good night';
   }
 
   @override
@@ -53,45 +54,6 @@ class DashboardHeader extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            // Notification Icon Button
-            Material(
-              color: p.surface,
-              shape: CircleBorder(
-                side: BorderSide(color: p.divider.withValues(alpha: 0.9)),
-              ),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onNotificationTap,
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(
-                        Icons.notifications_none_rounded,
-                        size: 20,
-                        color: p.textPrimary,
-                      ),
-                      if (unreadNotifications > 0)
-                        Positioned(
-                          top: 9,
-                          right: 10,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: p.accent,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
             // Profile Avatar
             Material(
               color: p.secondarySurface,

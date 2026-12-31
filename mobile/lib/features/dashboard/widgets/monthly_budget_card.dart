@@ -98,19 +98,35 @@ class MonthlyBudgetCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: noBudgetSet ? 12 : 10,
+                      vertical: noBudgetSet ? 6 : 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: statusBg,
+                      color: noBudgetSet ? Colors.white : statusBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      statusLabel,
-                      style: DuoTypography.secondaryLabelMedium.copyWith(
-                        fontFamily: DuoTypography.displayFont,
-                        color: statusFg,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11.5,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (noBudgetSet) ...[
+                          const Icon(
+                            Icons.add_rounded,
+                            size: 14,
+                            color: DuoColors.deepForest,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          statusLabel,
+                          style: DuoTypography.secondaryLabelMedium.copyWith(
+                            fontFamily: DuoTypography.displayFont,
+                            color: noBudgetSet ? DuoColors.deepForest : statusFg,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

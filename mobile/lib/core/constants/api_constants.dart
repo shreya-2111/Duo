@@ -1,6 +1,6 @@
 class ApiConstants {
-  static const String currentVersion = '2.3.0';
-  static const int currentBuild = 6;
+  static const String currentVersion = '2.3.1';
+  static const int currentBuild = 7;
 
   // Override at compile-time via --dart-define=API_URL=https://your-domain.com/api
   // Default is local development URL
