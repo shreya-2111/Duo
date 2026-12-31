@@ -28,3 +28,8 @@ mobile/.flutter-plugins-dependencies
 .DS_Store
 Thumbs.db
 
+# Android Signing Secrets
+mobile/android/key.properties
+*.jks
+*.keystore
+
