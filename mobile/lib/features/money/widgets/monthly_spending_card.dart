@@ -57,7 +57,7 @@ class MonthlySpendingCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: DuoColors.primary,
+        color: DuoColors.deepForest,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(

@@ -3,7 +3,6 @@ import '../../../core/models/task_model.dart';
 import '../../../core/network/task_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../widgets/productivity_overview_card.dart';
 import '../widgets/task_calendar.dart';
 import '../widgets/task_card.dart';
 import '../widgets/task_filter_bottom_sheet.dart';
@@ -37,8 +36,6 @@ class _MyTasksScreenState extends State<MyTasksScreen>
 
   late final AnimationController _fadeController;
   late final Animation<double> _fadeAnimation;
-
-  static const List<String> _tabs = ['All', 'Today', 'Upcoming', 'Completed'];
 
   static const List<String> _categories = [
     'All',
@@ -287,6 +284,17 @@ class _MyTasksScreenState extends State<MyTasksScreen>
       },
       child: Scaffold(
         backgroundColor: context.duoColors.background,
+        floatingActionButton: FloatingActionButton(
+          heroTag: 'tasks_fab',
+          onPressed: () => _openAddOrEditTask(),
+          backgroundColor: context.duoColors.primary,
+          foregroundColor: context.duoColors.isDark
+              ? context.duoColors.background
+              : Colors.white,
+          elevation: 2,
+          tooltip: 'Add Task',
+          child: const Icon(Icons.add_rounded, size: 26),
+        ),
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: _loadTasks,
@@ -304,6 +312,7 @@ class _MyTasksScreenState extends State<MyTasksScreen>
                   children: [
                     // A. Header (Single Add Task button + Calendar shortcut)
                     TasksHeader(
+                      onBack: widget.onBack,
                       isCalendarView: _isCalendarView,
                       onToggleCalendar: () {
                         setState(() => _isCalendarView = !_isCalendarView);
@@ -342,15 +351,7 @@ class _MyTasksScreenState extends State<MyTasksScreen>
                       ),
                       const SizedBox(height: 20),
                     ] else ...[
-                      // B. Productivity Overview Card
-                      ProductivityOverviewCard(
-                        totalTasks: totalTasks,
-                        completedTasks: completedTasks,
-                        pendingTasks: pendingTasks,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // C. Three Compact Task Statistics
+                      // Three Compact Task Statistics
                       Row(
                         children: [
                           Expanded(
@@ -369,8 +370,9 @@ class _MyTasksScreenState extends State<MyTasksScreen>
                               count: pendingTasks,
                               icon: Icons.pending_actions_rounded,
                               accentColor: DuoColors.gold,
-                              onTap: () =>
-                                  setState(() => _selectedTab = 'Today'),
+                              onTap: () => setState(() {
+                                _filters = _filters.copyWith(status: 'pending');
+                              }),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -380,8 +382,10 @@ class _MyTasksScreenState extends State<MyTasksScreen>
                               count: completedTasks,
                               icon: Icons.task_alt_rounded,
                               accentColor: DuoColors.incomeGreen,
-                              onTap: () =>
-                                  setState(() => _selectedTab = 'Completed'),
+                              onTap: () => setState(() {
+                                _filters =
+                                    _filters.copyWith(status: 'completed');
+                              }),
                             ),
                           ),
                         ],
@@ -399,13 +403,6 @@ class _MyTasksScreenState extends State<MyTasksScreen>
                           setState(() => _searchQuery = '');
                         },
                         onFilterTap: _openFilterSheet,
-                      ),
-                      const SizedBox(height: 12),
-
-                      TaskFilterTabs(
-                        tabs: _tabs,
-                        selectedTab: _selectedTab,
-                        onSelectTab: (tab) => setState(() => _selectedTab = tab),
                       ),
                       const SizedBox(height: 20),
                     ],

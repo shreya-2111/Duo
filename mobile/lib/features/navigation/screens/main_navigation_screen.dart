@@ -6,7 +6,7 @@ import '../widgets/custom_bottom_navigation.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 import '../../money/screens/money_screen.dart';
 import '../../tasks/screens/my_tasks_screen.dart';
-import '../../profile/screens/profile_screen.dart';
+import '../../notes/screens/notes_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -91,7 +91,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       DashboardScreen(onNavigateTab: switchTab),
       MoneyScreen(onBack: () => switchTab(0)),
       MyTasksScreen(onBack: () => switchTab(0)),
-      ProfileScreen(onBack: () => switchTab(0)),
+      NotesScreen(onBack: () => switchTab(0)),
     ];
 
     return PopScope(

@@ -25,7 +25,7 @@ class DuoLocalDb {
 
     return openDatabase(
       path,
-      version: 1,
+      version: 3,
       onCreate: (db, version) async {
         // Expenses Cache
         await db.execute('''
@@ -66,8 +66,72 @@ class DuoLocalDb {
             alert_level TEXT
           )
         ''');
+
+        // Personal Notes
+        await _createNotesTable(db);
+
+        // Credit Cards & Credit Card Transactions
+        await _createCreditCardTables(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createNotesTable(db);
+        }
+        if (oldVersion < 3) {
+          await _createCreditCardTables(db);
+        }
       },
     );
+  }
+
+  static Future<void> _createCreditCardTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS credit_cards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        card_name TEXT NOT NULL,
+        bank_name TEXT NOT NULL,
+        credit_limit REAL NOT NULL,
+        billing_day INTEGER NOT NULL,
+        due_day INTEGER NOT NULL,
+        color TEXT NOT NULL DEFAULT 'forest',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS credit_card_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        card_id INTEGER NOT NULL,
+        type TEXT NOT NULL,
+        title TEXT NOT NULL,
+        amount REAL NOT NULL,
+        category TEXT NOT NULL,
+        transaction_date TEXT NOT NULL,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (card_id) REFERENCES credit_cards (id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  static Future<void> _createNotesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT,
+        content TEXT,
+        category TEXT,
+        color TEXT,
+        is_pinned INTEGER DEFAULT 0,
+        is_favorite INTEGER DEFAULT 0,
+        is_archived INTEGER DEFAULT 0,
+        is_deleted INTEGER DEFAULT 0,
+        created_at TEXT,
+        updated_at TEXT
+      )
+    ''');
   }
 
   // --- Expenses Cache CRUD ---

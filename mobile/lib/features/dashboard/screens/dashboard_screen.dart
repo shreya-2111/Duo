@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../budgets/screens/budget_screen.dart';
 import '../../expenses/screens/add_expense_screen.dart';
 import '../../insights/screens/insights_screen.dart';
+import '../../profile/screens/profile_screen.dart';
 import '../../tasks/screens/add_task_screen.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/monthly_budget_card.dart';
@@ -139,7 +140,16 @@ class _DashboardScreenState extends State<DashboardScreen>
                         MaterialPageRoute(builder: (_) => const BudgetScreen()),
                       ).then((_) => _loadRealData());
                     },
-                    onProfileTap: () => widget.onNavigateTab?.call(3),
+                    onProfileTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProfileScreen(
+                            onBack: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                      ).then((_) => _loadRealData());
+                    },
                   ),
                   const SizedBox(height: 20),
 

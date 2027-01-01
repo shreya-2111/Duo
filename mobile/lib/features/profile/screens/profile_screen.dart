@@ -271,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // A. Header
-              const ProfileHeader(),
+              ProfileHeader(onBack: widget.onBack),
               const SizedBox(height: 18),
 
               // B. User Profile Card

@@ -6,6 +6,9 @@ import '../../../core/network/expense_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../budgets/screens/budget_screen.dart';
+import '../../credit_cards/models/credit_card_model.dart';
+import '../../credit_cards/screens/credit_cards_dashboard_screen.dart';
+import '../../credit_cards/services/credit_card_database_service.dart';
 import '../../expenses/screens/add_expense_screen.dart';
 import '../../insights/screens/insights_screen.dart';
 import '../widgets/financial_summary_card.dart';
@@ -36,6 +39,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
   List<ExpenseModel> _expenses = [];
   BudgetModel? _budget;
   MonthlySummaryModel? _monthlySummary;
+  CreditCardDashboardSummary? _creditSummary;
 
   static const List<String> _categories = [
     'All',
@@ -107,6 +111,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
           month: currentM.month,
           year: currentM.year,
         ),
+        CreditCardDatabaseService.getDashboardSummary(),
       ]);
 
       if (mounted) {
@@ -114,6 +119,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
           _expenses = results[0] as List<ExpenseModel>;
           _budget = results[1] as BudgetModel;
           _monthlySummary = results[2] as MonthlySummaryModel?;
+          _creditSummary = results[3] as CreditCardDashboardSummary?;
           _isLoading = false;
         });
       }
@@ -492,6 +498,89 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+
+                // Credit Card Tracking Entry Card (slightly highlighted)
+                Material(
+                  color: context.duoColors.secondarySurface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CreditCardsDashboardScreen(),
+                        ),
+                      );
+                      _loadData();
+                    },
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: context.duoColors.primary
+                              .withValues(alpha: 0.28),
+                          width: 1.2,
+                        ),
+                        boxShadow: context.duoColors.subtleShadow,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: context.duoColors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.credit_card_rounded,
+                              color: context.duoColors.isDark
+                                  ? context.duoColors.background
+                                  : Colors.white,
+                              size: 21,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Credit Cards',
+                                  style: DuoTypography.cardHeading.copyWith(
+                                    fontFamily: DuoTypography.displayFont,
+                                    color: context.duoColors.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  (_creditSummary?.cards.isNotEmpty ?? false)
+                                      ? '${DuoFormatters.formatCurrency(_creditSummary!.availableLimit)} avail. • ${DuoFormatters.formatCurrency(_creditSummary!.totalSpent)} spent'
+                                      : 'Track credit limits & card spending',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DuoTypography.secondaryLabel.copyWith(
+                                    color: context.duoColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: context.duoColors.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
 

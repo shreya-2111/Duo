@@ -21,7 +21,7 @@ class CustomBottomNavigation extends StatelessWidget {
         activeIcon: Icons.home_rounded,
       ),
       _NavItem(
-        label: 'Money',
+        label: 'Expenses',
         icon: Icons.account_balance_wallet_outlined,
         activeIcon: Icons.account_balance_wallet_rounded,
       ),
@@ -31,9 +31,9 @@ class CustomBottomNavigation extends StatelessWidget {
         activeIcon: Icons.checklist_rounded,
       ),
       _NavItem(
-        label: 'Profile',
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
+        label: 'Notes',
+        icon: Icons.sticky_note_2_outlined,
+        activeIcon: Icons.sticky_note_2_rounded,
       ),
     ];
 
